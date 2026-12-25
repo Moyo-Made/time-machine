@@ -30,4 +30,4 @@ At 1280 × 720, shadows at rest: 15 draw calls and 13,564 triangles at the table
 - Frame rate on any real graphics card, and whether the quality levels step down when they should.
 - Any browser but Chromium.
 - A screen reader. Buttons, headings and the slider are named, and the story can be followed by keyboard, but nobody has listened to it.
-- The plan on the table and lining a photograph up, which need pictures that are not here yet.
+- The real archive pictures, the ring on the name Fernandez, and how well a photograph lines up with the model. The pictures are not here yet. The plan, the C-12 sheet and its line-up were seen working with temporary test cards at 1280 × 720 and 390 × 664, using a made-up camera position.

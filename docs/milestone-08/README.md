@@ -51,16 +51,21 @@ The notes on what each record shows and cannot tell are in `src/content/records.
 
 ## The archive pictures are not here yet
 
-Eight Creative Commons photographs and the public-domain plan may be shown, unaltered and credited. The licences were confirmed on Wikimedia Commons on 25 December 2026. The files could not be downloaded: Commons asks automated clients for contact details, and none were given.
+Eight Creative Commons photographs and the public-domain plan may be shown, unaltered and credited. The licences were confirmed on Wikimedia Commons on 25 December 2026. The files are still missing. `scripts/fetch-archive.sh` was run that day from a cloud container with a contact address set, and Wikimedia refused every request with error 429:
+
+- For the originals, it said "Too many requests" and suggested thumbnails at its [listed sizes](https://w.wiki/GHai). It refused again after the ten minutes it asked for.
+- For a listed thumbnail, it said the request "does not comply with our robot policy", and named noc@wikimedia.org for questions. Naming the client library in the user agent made no difference.
+
+The cause is not known. The container's shared address is one possibility. The simplest way on is to download the nine files by hand in a browser.
 
 Until they are added, each record is described in words with a link to the original, and the plan step shows the map of the country instead. To add them:
 
-1. Run `scripts/fetch-archive.sh` with `COMMONS_CONTACT` set, or download the originals by hand. Save each to `src/archive/` under the name in `src/content/pictures.ts`, scaled down but not otherwise changed. The plan is the one exception to the whole frame: crop it to a square round Tinubu Square.
+1. Download the originals by hand from the addresses in `scripts/fetch-archive.sh`, or try the script from another network with `COMMONS_CONTACT` set. Save each to `src/archive/` under the name in `src/content/pictures.ts`, scaled down but not otherwise changed. The plan is the one exception to the whole frame: crop it to a square round Tinubu Square.
 2. Set `frame` in `pictures.ts` to the size of each file. `npm test` checks it.
 3. Set `NAME_AT` in `src/visit/stage/Plan.tsx` to where the name Fernandez falls on the cropped plan.
 4. For C-12, C-13 and C-01, set `stood` in `pictures.ts` to where the camera was, by eye. That turns on "Line it up with the model".
 
-The code for the plan on the table and for lining a photograph up is written but **has not been seen working**, because it needs the pictures.
+The plan on the table, the source sheet and the line-up were tried with temporary test cards in place of the pictures, on desktop and phone screens. They draw, fit and close as intended. The cards are not in the repository. **The real pictures, the ring's place and the camera positions have not been checked**, and there are no browser tests for them yet.
 
 ## The model
 
