@@ -14,6 +14,8 @@ Run on 25 December 2026 in a cloud container with Playwright's Chromium and **no
 
 `discovery.spec.ts:191` and `time-shift.spec.ts:150`, `:169` and `:226`. They failed on the untouched code in this container too. `:169` passes on some runs. The others look for something that lasts a fraction of a second, or a distance walked in a fixed time, and frames here take over a tenth of a second. That is the likely cause and has not been confirmed. **They should be run once on a computer with a graphics card.**
 
+A later full run in another container without a graphics card had 69 pass, 2 skipped and 2 fail: `discovery.spec.ts:191` and `time-shift.spec.ts:226`.
+
 ## Changes to existing tests
 
 - `e2e/game.ts` opens `/?lab` in place of `/`. No expectation in the old browser tests changed.
