@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   PlaneGeometry,
+  type DirectionalLight,
   type Group,
   type HemisphereLight,
   type Mesh,
@@ -138,11 +139,14 @@ function Light({ shadowSize }: { shadowSize: number }) {
   const { sun } = SITE_OF[FIRST_DAY].atmosphere
   const target = useMemo(() => new Object3D(), [])
   const sky = useRef<HemisphereLight>(null)
+  const lamp = useRef<DirectionalLight>(null)
   const length = Math.hypot(sun.x, sun.y, sun.z)
   const away = 60
   const reach = 31
 
   useFrame(() => {
+    // A new light has no shadows until they are asked for, and cannot be drawn with before then.
+    if (lamp.current && !lamp.current.shadow.map) stage.shadowsStale = true
     if (sky.current) sky.current.intensity = mix(1.25, 1.7, smooth(stage.down))
   })
 
@@ -152,6 +156,7 @@ function Light({ shadowSize }: { shadowSize: number }) {
       <primitive object={target} position={[MID_X, 0, MID_Z]} />
       <directionalLight
         key={shadowSize}
+        ref={lamp}
         color="#ffe6bd"
         intensity={3.3}
         position={[MID_X + (sun.x / length) * away, (sun.y / length) * away, MID_Z + (sun.z / length) * away]}
