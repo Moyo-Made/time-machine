@@ -5,8 +5,8 @@ Run on 25 December 2026 in a cloud container with Playwright's Chromium and **no
 | Check | Result |
 |---|---|
 | Type check, lint, production build | Pass. The build still warns that one chunk is over 500 kB |
-| Unit tests | 534 pass, in 26 files |
-| Visitor browser tests (`e2e/visit*.spec.ts`) | 15 pass |
+| Unit tests | 538 pass, in 27 files |
+| Visitor browser tests (`e2e/visit*.spec.ts`) | 23 pass |
 | Developer's version, the browser tests from before | 52 pass, 4 fail. The same 4 failed before this milestone began |
 | Production build opened in a browser | Opens, begins, and logs no error |
 
@@ -14,7 +14,7 @@ Run on 25 December 2026 in a cloud container with Playwright's Chromium and **no
 
 `discovery.spec.ts:191` and `time-shift.spec.ts:150`, `:169` and `:226`. They failed on the untouched code in this container too. `:169` passes on some runs. The others look for something that lasts a fraction of a second, or a distance walked in a fixed time, and frames here take over a tenth of a second. That is the likely cause and has not been confirmed. **They should be run once on a computer with a graphics card.**
 
-A later full run in another container without a graphics card had 69 pass, 2 skipped and 2 fail: `discovery.spec.ts:191` and `time-shift.spec.ts:226`.
+The last full run, with the archive pictures in place, had 76 pass, 2 skipped and 3 fail: `discovery.spec.ts:191` and `time-shift.spec.ts:150` and `:226`, all on this list. The run before it, without the pictures, failed only `discovery.spec.ts:191` and `time-shift.spec.ts:226`.
 
 ## The archive pictures
 
