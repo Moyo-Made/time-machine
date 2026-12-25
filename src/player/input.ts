@@ -1,6 +1,36 @@
 import { isShortcut } from '../keys'
 import type { MoveIntent } from './movement'
 
+/** Movement and turning from something other than keys and a captured mouse, such as a touch screen. */
+export interface PlayerPad {
+  /** Each from -1 to 1. Held until changed. */
+  walk(forward: number, right: number): void
+  /** In pixels, as a mouse would move. */
+  turn(dx: number, dy: number): void
+  walking(): { forward: number; right: number }
+  /** What has been turned since the last call. */
+  consumeLook(): { dx: number; dy: number }
+}
+
+export function createPad(): PlayerPad {
+  let walk = { forward: 0, right: 0 }
+  let look = { dx: 0, dy: 0 }
+  return {
+    walk: (forward, right) => {
+      walk = { forward, right }
+    },
+    turn: (dx, dy) => {
+      look = { dx: look.dx + dx, dy: look.dy + dy }
+    },
+    walking: () => walk,
+    consumeLook: () => {
+      const turned = look
+      look = { dx: 0, dy: 0 }
+      return turned
+    },
+  }
+}
+
 export interface PlayerInput {
   /** Movement currently being held. */
   intent(): MoveIntent
@@ -19,8 +49,9 @@ const clampDelta = (value: number) => Math.min(Math.max(value, -MAX_LOOK_DELTA),
 /**
  * Tracks keyboard and mouse state. Keys are matched by physical position
  * (`event.code`), so WASD sits in the same place on any keyboard layout.
+ * `turnsWithMouse` says whether moving the mouse turns the view right now.
  */
-export function createPlayerInput(): PlayerInput {
+export function createPlayerInput(turnsWithMouse: () => boolean = () => true): PlayerInput {
   const held = new Set<string>()
   let lookX = 0
   let lookY = 0
@@ -41,6 +72,7 @@ export function createPlayerInput(): PlayerInput {
   // A key released while the window is unfocused never sends keyup.
   const onBlur = reset
   const onMouseMove = (event: MouseEvent) => {
+    if (!turnsWithMouse()) return
     lookX += clampDelta(event.movementX)
     lookY += clampDelta(event.movementY)
   }

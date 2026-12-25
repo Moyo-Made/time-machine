@@ -85,22 +85,37 @@ const LATE_SUMMER_2016: DateClaim = {
  * docs/research/milestone-05/source-inventory.md.
  */
 export const SOURCES: readonly Source[] = [
-  commonsPhoto('C-01', 'Facade_view_of_the_former_Ilojo_Bar.jpg', 'Kelechinaba', {
+  commonsPhoto('C-01', 'Facade_view_of_the_former_Ilojo_Bar.jpg', 'Kelechi Anabaraonye', {
     ...LATE_SUMMER_2016,
     note: 'No camera date. The contributor gives 7 September 2016. Shows a banner that is absent on 1 August.',
   }),
   commonsPhoto('C-02', 'IlojoBAR_farview.jpg', 'Yeniajayiii', LATE_SUMMER_2016),
   commonsPhoto('C-05', 'Ilojo_bar_sideview.jpg', 'Yeniajayiii', LATE_SUMMER_2016),
   commonsPhoto('C-06', 'Ilojo_bar_sideview2.jpg', 'Yeniajayiii', LATE_SUMMER_2016),
-  commonsPhoto('C-10', 'Casodefernandez.jpg', 'Kelechinaba', camera('2016-07-17')),
-  commonsPhoto('C-11', 'Casadofernadezhouse.jpg', 'Kelechinaba', camera('2016-07-17')),
+  commonsPhoto('C-10', 'Casodefernandez.jpg', 'Kelechi Anabaraonye', camera('2016-07-17')),
+  commonsPhoto('C-11', 'Casadofernadezhouse.jpg', 'Kelechi Anabaraonye', camera('2016-07-17')),
   commonsPhoto(
     'C-12',
     'An_old_Brazilian_building_at_Tinubu_square,_Lagos.jpg',
     'Omoeko Media',
     camera('2016-08-01'),
   ),
-  commonsPhoto('C-13', 'Ilojo_Bar_AKA_Olaiya_House.jpg', 'ChuksToluObu', camera('2016-08-01')),
+  commonsPhoto('C-13', 'Ilojo_Bar_AKA_Olaiya_House.jpg', 'Chukwuka Tolulope Obu', camera('2016-08-01')),
+  {
+    id: 'M-1913',
+    title: 'Plan of town of Lagos, revised to January 1913. 5 chains (330 feet) to one inch',
+    creator: 'Stanfords',
+    holder: 'Bibliothèque nationale de France, via Wikimedia Commons',
+    address: commons(
+      'Plan_of_town_of_Lagos,_revised_to_January_1913._5_chains_(330_feet)_to_one_inch_-_btv1b53063412x.jpg',
+    ),
+    kind: 'map',
+    level: 'primary',
+    date: { earliest: '1913-01-01', latest: '1913-12-31', basis: 'inscribed' },
+    rights: 'public-domain',
+    attribution: 'Plan of town of Lagos, 1913. Bibliothèque nationale de France, public domain, via Wikimedia Commons',
+    mayDisplay: true,
+  },
   {
     id: 'W-2016',
     title: 'Visiting the Demolition Site: ten photographs and an eyewitness account',

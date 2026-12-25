@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 import type { Spawn, Surroundings } from '../world/types'
-import { createPlayerInput, type PlayerInput } from './input'
+import { createPlayerInput, type PlayerInput, type PlayerPad } from './input'
 import {
   applyLook,
   DEFAULT_PLAYER_CONFIG,
@@ -35,7 +35,15 @@ interface PlayerControllerProps {
   config?: PlayerConfig
   /** Receives the current state about ten times a second, for UI and tooling. */
   onSnapshot?: (state: PlayerState) => void
+  /** False while something else is moving the camera. Always the player's by default. */
+  drivesCamera?: () => boolean
+  /** Whether moving the mouse turns the view right now. Always by default. */
+  turnsWithMouse?: () => boolean
+  /** On-screen controls, added to the keys and the mouse. */
+  pad?: PlayerPad
 }
+
+const always = () => true
 
 /**
  * First-person controller: reads input, steps the simulation and drives the
@@ -50,6 +58,9 @@ export function PlayerController({
   enabled,
   config = DEFAULT_PLAYER_CONFIG,
   onSnapshot,
+  drivesCamera = always,
+  turnsWithMouse = always,
+  pad,
 }: PlayerControllerProps) {
   const camera = useThree((three) => three.camera)
   const state = useRef<PlayerState>({ x: spawn.x, z: spawn.z, yaw: spawn.yaw, pitch: 0 })
@@ -69,13 +80,13 @@ export function PlayerController({
   )
 
   useEffect(() => {
-    const created = createPlayerInput()
+    const created = createPlayerInput(turnsWithMouse)
     input.current = created
     return () => {
       created.dispose()
       input.current = null
     }
-  }, [])
+  }, [turnsWithMouse])
 
   // Losing control drops whatever was held, so nothing is replayed on resume.
   useEffect(() => {
@@ -87,14 +98,25 @@ export function PlayerController({
 
     // Always drain the mouse, so movement made while paused is not replayed on resume.
     const look = input.current?.consumeLook()
+    const turn = pad?.consumeLook()
     if (enabled && input.current && look) {
-      const turned = applyLook(state.current, look.dx, look.dy, config.lookSensitivity)
-      state.current = stepPlayer(turned, input.current.intent(), delta, colliders, bounds, config)
+      const turned = applyLook(
+        state.current,
+        look.dx + (turn?.dx ?? 0),
+        look.dy + (turn?.dy ?? 0),
+        config.lookSensitivity,
+      )
+      const keys = input.current.intent()
+      const walk = pad?.walking()
+      const intent = walk ? { ...keys, forward: keys.forward + walk.forward, right: keys.right + walk.right } : keys
+      state.current = stepPlayer(turned, intent, delta, colliders, bounds, config)
     }
 
     const current = state.current
-    camera.position.set(current.x, config.eyeHeight, current.z)
-    camera.rotation.set(current.pitch, current.yaw, 0, 'YXZ')
+    if (drivesCamera()) {
+      camera.position.set(current.x, config.eyeHeight, current.z)
+      camera.rotation.set(current.pitch, current.yaw, 0, 'YXZ')
+    }
 
     sinceSnapshot.current += delta
     if (onSnapshot && sinceSnapshot.current >= SNAPSHOT_INTERVAL) {

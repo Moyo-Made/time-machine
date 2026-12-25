@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { discover, EMPTY_JOURNAL } from '../discovery/journal'
+import { ilojoStory as story } from '../story/ilojo'
+import { EMPTY_VISIT, forgetVisit, formatVisit, NOTE_LIMIT, parseVisit, readVisit, writeVisit, type SavedVisit } from './saved'
+
+const visit: SavedVisit = {
+  begun: true,
+  step: 3,
+  journal: discover(discover(EMPTY_JOURNAL, 'front', 'ilojo-2016-08-01'), 'rubble', 'ilojo-2016-09-18'),
+  answers: { cleared: 'seen', joined: 'unknown' },
+  note: 'The sound of the market.',
+}
+const raw = (change: object) => JSON.stringify({ ...JSON.parse(formatVisit(visit)), ...change })
+
+describe('a remembered visit', () => {
+  it('comes back as it was', () => expect(parseVisit(formatVisit(visit), story)).toEqual(visit))
+
+  it.each([null, '', '{', '[]', '7', '"text"', '{"version":99,"begun":true}'])('starts afresh from %j', (text) => {
+    expect(parseVisit(text, story)).toEqual(EMPTY_VISIT)
+  })
+
+  it('drops what no longer exists and keeps the rest', () => {
+    const read = parseVisit(raw({ found: ['front', 'gone', 7, 'front'], answers: { cleared: 'seen', gone: 'seen', joined: 'maybe' } }), story)
+    expect(read.journal.entries.map((entry) => entry.poiId)).toEqual(['front'])
+    expect(read.answers).toEqual({ cleared: 'seen' })
+  })
+
+  it('keeps the step inside the story and the note inside its limit', () => {
+    expect(parseVisit(raw({ step: 99 }), story).step).toBe(story.steps.length - 1)
+    expect(parseVisit(raw({ step: -4 }), story).step).toBe(0)
+    expect(parseVisit(raw({ step: 'two' }), story).step).toBe(0)
+    expect(parseVisit(raw({ note: 'x'.repeat(NOTE_LIMIT + 5) }), story).note).toHaveLength(NOTE_LIMIT)
+  })
+
+  it('survives storage that is missing or forbidden', () => {
+    const refuses = {
+      getItem: () => { throw new Error('no') },
+      setItem: () => { throw new Error('no') },
+      removeItem: () => { throw new Error('no') },
+    }
+    for (const store of [null, refuses]) {
+      expect(() => writeVisit(store, story, visit)).not.toThrow()
+      expect(() => forgetVisit(store, story)).not.toThrow()
+      expect(readVisit(store, story)).toEqual(EMPTY_VISIT)
+    }
+  })
+})

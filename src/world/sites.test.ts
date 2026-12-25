@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkAll } from '../content/integrity'
+import { STORIES } from '../story/stories'
 import { PROVENANCE_LABEL } from '../content/provenance'
 import { SOURCES } from '../content/sources'
 import { ERA_ORDER, eraLabel, ERAS, INITIAL_ERA, nextEra, SITE_OF, SURROUNDINGS, WORLDS } from '../era/eras'
@@ -7,7 +8,7 @@ import { SITES } from './sites'
 
 describe('the game’s sites', () => {
   it('pass every integrity rule', () => {
-    expect(checkAll(SITES, SOURCES)).toEqual([])
+    expect(checkAll(SITES, SOURCES, STORIES)).toEqual([])
   })
 
   it('open on the fictional street', () => {

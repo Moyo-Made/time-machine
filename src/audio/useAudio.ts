@@ -31,7 +31,7 @@ export function useAudio() {
 
     const running = (state: GameState) =>
       shouldPlay({
-        engaged: state.engaged,
+        engaged: state.engaged || state.listening,
         visible: document.visibilityState === 'visible',
         focused: document.hasFocus(),
       })

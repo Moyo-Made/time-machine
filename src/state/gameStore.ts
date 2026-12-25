@@ -35,6 +35,8 @@ const storage = typeof localStorage === 'undefined' ? null : localStorage
 interface GameState {
   /** True while the player has control (mouse captured). */
   engaged: boolean
+  /** True once a visitor has begun, so that sound also plays while they are not walking. */
+  listening: boolean
   /** The active era. Change it only together with the player position; see era/useShiftKey.ts. */
   era: EraId
   /** A short message for the player. A new `id` restarts its fade-out. */
@@ -90,6 +92,7 @@ interface GameState {
 
 export const useGameStore = create<GameState>()((set) => ({
   engaged: false,
+  listening: false,
   era: INITIAL_ERA,
   notice: null,
   player: null,
