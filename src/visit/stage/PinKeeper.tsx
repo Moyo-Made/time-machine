@@ -30,7 +30,7 @@ export function PinKeeper() {
       point.set(x, y, z).project(camera)
       const shown = point.z < 1 && Math.abs(point.x) < 1.02 && Math.abs(point.y) < 1.02 && stage.down === 0
       element.style.visibility = shown ? 'visible' : 'hidden'
-      element.style.transform = `translate(${((point.x + 1) / 2) * size.width}px, ${((1 - point.y) / 2) * size.height}px)`
+      element.style.transform = `translate(${Math.round(((point.x + 1) / 2) * size.width)}px, ${Math.round(((1 - point.y) / 2) * size.height)}px)`
     }
   })
 

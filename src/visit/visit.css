@@ -340,6 +340,7 @@
   display: flex;
   gap: 4px;
   margin-left: auto;
+  background: var(--deep);
   pointer-events: auto;
 }
 
@@ -557,9 +558,9 @@
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 8px;
+  width: 44px;
   height: 44px;
-  padding: 0 10px 0 0;
+  padding: 0;
   border: 0;
   background: none;
   transform: translate(-22px, -22px);
@@ -582,7 +583,10 @@
   border-width: 3px;
 }
 
+/* Outside the button's own box, so that a hidden name covers nothing. */
 .marker > span {
+  position: absolute;
+  left: 41px;
   width: max-content;
   max-width: 15rem;
   padding: 4px 10px;
@@ -592,21 +596,18 @@
   line-height: 1.3;
   text-align: left;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 120ms;
 }
 
 .marker:is(:hover, :focus-visible, .marker-named) > span {
   opacity: 1;
+  pointer-events: auto;
 }
 
-.marker-leftward {
-  flex-direction: row-reverse;
-  padding: 0 0 0 10px;
-  transform: translate(calc(22px - 100%), -22px);
-}
-
-.marker-leftward i {
-  margin: 0 11px 0 0;
+.marker-leftward > span {
+  right: 41px;
+  left: auto;
 }
 
 .unseen {

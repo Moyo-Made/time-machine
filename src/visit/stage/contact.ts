@@ -23,6 +23,8 @@ export function contactShadows(world: WorldDefinition): BufferGeometry {
     const [z0, z1] = [f.z - f.depth / 2, f.z + f.depth / 2]
     const near = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] as const
     const far = [[x0 - reach, z0 - reach], [x1 + reach, z0 - reach], [x1 + reach, z1 + reach], [x0 - reach, z1 + reach]] as const
+    // Beneath it too: a vehicle stands clear of the ground.
+    for (const i of [0, 2, 1, 0, 3, 2]) corner(...near[i]!, STRENGTH)
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4
       corner(...near[i]!, STRENGTH)
