@@ -62,9 +62,10 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
     const visit = useVisitStore.getState()
     const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 4.2)
 
-    // The dividing edge follows the visitor's hand at the table, and sweeps past on the street.
-    if (visit.place === 'table') {
-      const wanted = edgeAt(visit.edge)
+    // Every photograph that can be lined up shows the building standing, so the first day is behind it.
+    // Otherwise the dividing edge follows the visitor's hand at the table, and sweeps past on the street.
+    if (visit.place === 'table' || visit.lineUp) {
+      const wanted = visit.lineUp ? EDGE_TO : edgeAt(visit.edge)
       const x = reducedMotion ? wanted : stage.edgeX + (wanted - stage.edgeX) * (1 - Math.exp(-dt * 11))
       setEdgeX(Math.abs(wanted - x) < 0.01 ? wanted : x)
     } else {

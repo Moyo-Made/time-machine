@@ -30,6 +30,7 @@ export const PICTURES: Readonly<Record<SourceId, PictureNote>> = {
     file: 'C-01.jpg',
     frame: { width: 1334, height: 1334 },
     alt: 'The two-storey front with six arched upper openings and iron balconies. A notice hangs from the parapet.',
+    stood: { at: [5.68, 1.57, 29.76], yaw: 9.9, pitch: 6.5, roll: 0.4, fov: 36 },
   },
   'C-02': {
     file: 'C-02.jpg',
@@ -60,15 +61,17 @@ export const PICTURES: Readonly<Record<SourceId, PictureNote>> = {
     file: 'C-12.jpg',
     frame: { width: 1600, height: 1143 },
     alt: 'The whole front above market umbrellas and yellow minibuses, seen from the left.',
+    stood: { at: [-1.75, 1.24, 29.86], yaw: -2.5, pitch: 3.9, roll: 3.8, fov: 28.9 },
   },
   'C-13': {
     file: 'C-13.jpg',
     frame: { width: 800, height: 530 },
     alt: 'The front on the same day, with market umbrellas and yellow minibuses before it.',
+    stood: { at: [8.1, 1.84, 23.17], yaw: 29.9, pitch: 9.2, roll: 2.6, fov: 47.5 },
   },
   'M-1913': {
     file: 'M-1913.jpg',
-    frame: { width: 1800, height: 1800 },
+    frame: { width: 880, height: 880 },
     alt: 'Part of a survey plan of Lagos, showing the triangle of Tinubu Square and the streets round it.',
   },
 }

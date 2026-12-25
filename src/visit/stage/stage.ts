@@ -55,7 +55,9 @@ export function zoomTable(factor: number) {
 
 /** The size a photograph is shown at over the model, in pixels. It sits in the middle of the window. */
 export function lineUpFrame(width: number, height: number, aspect: number) {
-  const tallest = Math.max(height - 210, 120)
+  // Twice the height of the controls under it, which take more lines in a narrow window.
+  const controls = width < 480 ? 360 : width <= 820 || width <= height ? 260 : 210
+  const tallest = Math.max(height - controls, 120)
   const widest = width - 24
   const shown = Math.min(tallest, widest / aspect)
   return { width: shown * aspect, height: shown }

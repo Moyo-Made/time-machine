@@ -16,6 +16,14 @@ Run on 25 December 2026 in a cloud container with Playwright's Chromium and **no
 
 A later full run in another container without a graphics card had 69 pass, 2 skipped and 2 fail: `discovery.spec.ts:191` and `time-shift.spec.ts:226`.
 
+## The archive pictures
+
+Added later on 25 December 2026 and looked at on 1280 × 720 and 390 × 664 screens: the plan and its ring, a source sheet, and C-12, C-13 and C-01 lined up with the model. `e2e/visit-archive.spec.ts` covers them on both screens, and `src/content/pictures.test.ts` holds the three camera positions to the photographs. Three faults were found and fixed:
+
+- A photograph could be lined up with an empty plot, if 18 September was showing.
+- On a phone, the square photograph C-01 ran under the controls.
+- The caption said traffic was only in the photograph, but the model has minibuses of its own.
+
 ## Changes to existing tests
 
 - `e2e/game.ts` opens `/?lab` in place of `/`. No expectation in the old browser tests changed.
@@ -32,4 +40,4 @@ At 1280 × 720, shadows at rest: 15 draw calls and 13,564 triangles at the table
 - Frame rate on any real graphics card, and whether the quality levels step down when they should.
 - Any browser but Chromium.
 - A screen reader. Buttons, headings and the slider are named, and the story can be followed by keyboard, but nobody has listened to it.
-- The real archive pictures, the ring on the name Fernandez, and how well a photograph lines up with the model. The pictures are not here yet. The plan, the C-12 sheet and its line-up were seen working with temporary test cards at 1280 × 720 and 390 × 664, using a made-up camera position.
+- How close the estimated camera positions are to where the photographers really stood.

@@ -1,8 +1,9 @@
 import { useState, useSyncExternalStore } from 'react'
 import { pictureOf } from '../content/pictures'
 import { SOURCES, type SourceId } from '../content/sources'
+import { eraLabel } from '../era/eras'
 import { lineUpFrame } from './stage/stage'
-import { useVisitStore } from './visitStore'
+import { FIRST_DAY, useVisitStore } from './visitStore'
 
 const onResize = (change: () => void) => {
   window.addEventListener('resize', change)
@@ -32,7 +33,7 @@ export function LineUp({ id }: { id: SourceId }) {
           <span>Photograph</span>
         </label>
         <p>
-          {source.attribution}. The model is behind it, from about where the camera stood. The match was made by eye, and the people and traffic are only in the photograph.
+          {source.attribution}. The model of {eraLabel(FIRST_DAY)} is behind it, from about where the camera stood. Matched by eye. The model’s minibuses and umbrellas are not placed from the photograph.
         </p>
         <button type="button" className="press" onClick={() => setLineUp(null)}>
           Back

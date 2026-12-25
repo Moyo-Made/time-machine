@@ -4,7 +4,7 @@ import { pictureOf } from '../../content/pictures'
 
 /** How large the plan is laid out, and where on it the name is, as shares of its width and height from the top left. */
 const SPAN = 32
-const NAME_AT = { across: 0.5, down: 0.5 }
+const NAME_AT = { across: 0.503, down: 0.466 }
 
 const SHEET = new PlaneGeometry(1, 1)
 const RING = new RingGeometry(2.1, 2.32, 64)

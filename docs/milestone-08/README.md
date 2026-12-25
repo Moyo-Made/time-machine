@@ -49,23 +49,15 @@ The notes on what each record shows and cannot tell are in `src/content/records.
 - The Duckworth Collection print has no date. Its archive may have one.
 - No record used here shows the rooms well enough to reconstruct them.
 
-## The archive pictures are not here yet
+## The archive pictures
 
-Eight Creative Commons photographs and the public-domain plan may be shown, unaltered and credited. The licences were confirmed on Wikimedia Commons on 25 December 2026. The files are still missing. `scripts/fetch-archive.sh` was run that day from a cloud container with a contact address set, and Wikimedia refused every request with error 429:
+Eight Creative Commons photographs and the public-domain plan of 1913 are shown, each credited. The licences were confirmed on Wikimedia Commons on 25 December 2026. The project owner downloaded the files by hand that day, because Wikimedia refused the requests that `scripts/fetch-archive.sh` made from the cloud container.
 
-- For the originals, it said "Too many requests" and suggested thumbnails at its [listed sizes](https://w.wiki/GHai). It refused again after the ten minutes it asked for.
-- For a listed thumbnail, it said the request "does not comply with our robot policy", and named noc@wikimedia.org for questions. Naming the client library in the user agent made no difference.
-
-The cause is not known. The container's shared address is one possibility. The simplest way on is to download the nine files by hand in a browser.
-
-Until they are added, each record is described in words with a link to the original, and the plan step shows the map of the country instead. To add them:
-
-1. Download the originals by hand from the addresses in `scripts/fetch-archive.sh`, or try the script from another network with `COMMONS_CONTACT` set. Save each to `src/archive/` under the name in `src/content/pictures.ts`, scaled down but not otherwise changed. The plan is the one exception to the whole frame: crop it to a square round Tinubu Square.
-2. Set `frame` in `pictures.ts` to the size of each file. `npm test` checks it.
-3. Set `NAME_AT` in `src/visit/stage/Plan.tsx` to where the name Fernandez falls on the cropped plan.
-4. For C-12, C-13 and C-01, set `stood` in `pictures.ts` to where the camera was, by eye. That turns on "Line it up with the model".
-
-The plan on the table, the source sheet and the line-up were tried with temporary test cards in place of the pictures, on desktop and phone screens. They draw, fit and close as intended. The cards are not in the repository. **The real pictures, the ring's place and the camera positions have not been checked**, and there are no browser tests for them yet.
+- **The files** in `src/archive/` come from the copies attached to the work, which may already have been scaled down. C-10, C-11 and C-12 were scaled down again to fit. The other photographs are as received. Nothing was retouched or cropped, except the plan.
+- **Which file is which** was settled by eye. C-10 and C-11 were taken within a minute of each other: C-10 is the one with the lean-to roofs, and C-11 the closer one.
+- **The plan** is cropped to a square round Tinubu Square. The copy received is 2,000 pixels wide for the whole town, so the crop is 220 pixels enlarged to 880, and its lettering is soft. A sharper one can replace it: crop the same square, which starts 29.9% across and 65.1% down the full sheet and is 11% of its width, and set `frame` in `pictures.ts`. The ring stays where it is.
+- **The camera positions** for C-12, C-13 and C-01 are estimates. The parapet piers, arches and balconies were read off each photograph by eye, and the position that best fits the model was calculated from them. On average they fall within 1% of the picture's width of the model, and 2.4% at worst. The model's own sizes are partly estimates, so these are not measurements of where anyone stood.
+- **Lining up always shows 1 August**, whichever day was on the table, because the building is standing in all three photographs. C-01 was taken later, and its notice is not in the model.
 
 ## The model
 
