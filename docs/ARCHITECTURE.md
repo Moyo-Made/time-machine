@@ -218,6 +218,20 @@ Both are observers. Neither is read by any game logic, and removing either would
 
 **Sound** (`audio/`). Everything is synthesised with the Web Audio API: `engine.ts` holds the audio graph, `settings.ts` and `cues.ts` are pure. `useAudio` subscribes to the store and to the page's visibility and focus. It creates the engine the first time the player has control, which takes a click, so nothing can sound before the browser allows it; it runs the engine only while the player has control of a visible, focused page; and it works out which cue to play by comparing the store before and after each change (`cuesBetween`). Settings live in the store and in `localStorage`.
 
+### The visitor's version (built in Milestone 08)
+
+`main.tsx` chooses one of three pages by address and loads only that one: `visit/Visit.tsx`, `visit/ReadingPage.tsx` or `lab/LabApp.tsx`. The first and last share the world data, the store, the controller, `era/performShift.ts` and the journal, so a rule holds in both or in neither.
+
+- **A story is data.** `story/ilojo.ts` lists the steps, what each shows, and what it states. A second place needs a new story file and a site, not new screens. `lead` text guides and claims nothing; everything that claims something is a statement with sources, and `checkStory` in `content/integrity.ts` holds it to that.
+- **Both days are always mounted.** Each is drawn by the ordinary `WorldView`, then baked once into a single coloured mesh (`visit/stage/bake.ts`) and cut by its own clipping plane. Moving the edge changes one number. The number of planes never changes, so no shader is rebuilt.
+- **The world is cut to a plinth** by `visit/stage/crop.ts`. What lies outside it appears only on the street, as the same plain masses as before.
+- **A shift on the street is still one synchronous commit.** The edge sweeping past is drawn afterwards and decides nothing.
+- **Per-frame values live in `visit/stage/stage.ts`**, outside React and the store: how far down the camera is, where the edge is, how the visitor has turned the table.
+- **Shadows are redrawn only when something moved** (`stage.shadowsStale`).
+- **HTML follows the model through pins.** Markers and the edge's handle are ordinary buttons, moved each frame by `PinKeeper`, so they can be tabbed to and read aloud.
+- **Saved visits are parsed, not trusted.** `visit/saved.ts` checks what it reads against the story and the world as they are now.
+- **The scrolling column has no background of its own.** In phone emulation, Chromium stopped drawing the canvas when an opaque scrolling element lay over it, so the ground is a separate element.
+
 ## Biggest technical risks
 
 1. **Era shifting cost with real assets.** Milestone 03 gives the first data point: one 6,200-triangle, untextured model costs one or two dropped frames the first time it appears and nothing after. That is one small model. The real risk is unchanged: doubled memory, loading hitches, shader compile stalls and a hard visual cut once an era holds many textured assets. Warming models up before they are first shown, and loading by distance, are the obvious next experiments.

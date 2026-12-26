@@ -143,20 +143,23 @@ function BuildingView({
 /**
  * Draws a WorldDefinition as placeholder geometry. Holds no state of its own.
  * With `byBasis`, everything is coloured by what it rests on instead. With
- * `models` off, a modelled building is drawn as its box.
+ * `models` off, a modelled building is drawn as its box. With `ground` off,
+ * nothing is drawn beneath the world.
  */
 export function WorldView({
   world,
   byBasis = false,
   models = true,
+  ground = true,
 }: {
   world: WorldDefinition
   byBasis?: boolean
   models?: boolean
+  ground?: boolean
 }) {
   return (
     <group>
-      <Ground bounds={world.bounds} />
+      {ground && <Ground bounds={world.bounds} />}
       {world.surfaces.map((surface) => (
         <SurfaceView key={surface.id} surface={surface} byBasis={byBasis} />
       ))}

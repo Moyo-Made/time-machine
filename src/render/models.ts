@@ -37,9 +37,11 @@ export function loadModel(asset: ModelAsset): Promise<GLTF> {
   return pending
 }
 
-// Start every download when the game starts, so a model is normally ready
-// before the era that shows it is first visited. A failure here is handled
-// where the model is used, which falls back to the graybox box.
-for (const asset of Object.keys(MODEL_URLS) as ModelAsset[]) {
-  loadModel(asset).catch(() => {})
+/**
+ * Starts downloads early, so a model is normally ready before it is first
+ * shown. A failure here is handled where the model is used, which falls back
+ * to the graybox box.
+ */
+export function preloadModels(...assets: ModelAsset[]) {
+  for (const asset of assets) loadModel(asset).catch(() => {})
 }

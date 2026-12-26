@@ -27,3 +27,6 @@ playwright-report
 
 # Blender's automatic backups
 *.blend1
+
+# Full-size archive downloads; only the scaled copies in src/archive ship
+archive-originals

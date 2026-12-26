@@ -1,8 +1,23 @@
 # Time Machine
 
-A browser-based 3D historical exploration game. You are an invisible observer: you walk reconstructed places, shift between eras, and investigate what you find, without changing history.
+A browser-based way to explore Nigerian history through real places. It asks a question about a place, sets the place on a table as a model, lets you go down and walk it, and shows what each part of it rests on.
 
-This repository holds a vertical slice. Seven milestones are done:
+The first place is one corner of Tinubu Square, Lagos, on two days in 2016. The question is **"What happened to Ilojo Bar, and how do we know?"**
+
+![Both days on one plot, with the dividing edge between them](src/stills/both-days.jpg)
+
+| Address | What opens |
+|---|---|
+| `/` | The visitor's version, on a computer or a phone |
+| `/?read` | The same story as a page, without 3D |
+| `/?lab` | The developer's version: the fictional test street, the real site, and every key described below |
+| `/?perf` | The visitor's version with a frame-time readout |
+
+What the visitor's version is, and why, is in [docs/milestone-08/](docs/milestone-08/README.md). **Everything from "Shifting era" down describes the developer's version**, which is unchanged and holds the test street.
+
+## Milestones
+
+Eight milestones are done, except that the archive photographs of the eighth are not in the repository yet:
 
 - **Milestone 01**: a graybox street you can explore in first person.
 - **Milestone 02**: time shift. Press T to switch the street between two layouts, labelled 1960 and 2026, without losing your position or view.
@@ -13,9 +28,11 @@ This repository holds a vertical slice. Seven milestones are done:
 - **Milestone 06**: the first real site, in plain boxes. A plot on Tinubu Square, Lagos, on two days in 2016, with seven things to inspect and every statement tied to a source. See "The first real site" below.
 - **Milestone 07**: atmosphere. The real site's building has a simplified model, built from the photographs and coloured by what each part of it rests on; the props have simple shapes and colours; the site has its own light; a shift is shown by a short veil; and there is sound, all of it generated in code.
 
+- **Milestone 08**: the visitor's version. A guided story in seven steps, a model on a table with an edge that divides two days, records that can be opened, a record of your visit that survives a reload, phones, and a version without 3D.
+
 There are no characters.
 
-> **The street the game opens on is fictional.** Both layouts are graybox test environments invented to exercise the game's systems. They are not historically verified reconstructions of Lagos or of any other place, and "1960" and "2026" are placeholder labels for two test datasets. The one modelled building is a fictional architectural study, not a reconstruction of a real building or period. Every observation and connection in the game is invented test content, and says so on screen. The street makes no historical claim. The second site and the research notes in `docs/research/` do, and each claim cites its source.
+> **The street at `/?lab` is fictional.** Both layouts are graybox test environments invented to exercise the game's systems. They are not historically verified reconstructions of Lagos or of any other place, and "1960" and "2026" are placeholder labels for two test datasets. The one modelled building is a fictional architectural study, not a reconstruction of a real building or period. Every observation and connection in the game is invented test content, and says so on screen. The street makes no historical claim. The second site and the research notes in `docs/research/` do, and each claim cites its source.
 
 ## Run it
 
@@ -26,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints, then click the page to take control.
+Open the address it prints. For the developer's version add `/?lab`, then click the page to take control. Its keys:
 
 | Input | Action |
 |---|---|
@@ -44,7 +61,7 @@ Open the address it prints, then click the page to take control.
 | Esc | Release the mouse |
 | P | Show or hide the performance readout |
 
-A keyboard and mouse are required. Touch screens and gamepads are not supported yet.
+The developer's version needs a keyboard and mouse. The visitor's version works by touch, mouse or keyboard, and lists its controls under Help.
 
 ## Shifting era
 
@@ -92,6 +109,7 @@ Neither panel pauses the game or releases the mouse: you can walk, look and shif
 | `npm run lint` | Lint with Oxlint |
 | `npm test` | Unit tests (Vitest): movement, collision, shifting, the content's integrity rules, both models, the sound's rules |
 | `npm run test:e2e` | Browser tests (Playwright): load the game and play it |
+| `npm run stills` | Redraw the pictures of the model used by `/?read`. Run it after the model changes |
 | `npm run measure` | Walk a fixed route through every scene and write frame times, draw calls and triangles to `test-results/measurements.md` |
 | `npm run asset:export` | Export the merchant house's Blender file to the GLB the game loads. Needs Blender |
 | `npm run asset:generate` | Rebuild the merchant house's Blender file from its script. Needs Blender; see the warning in [assets/README.md](assets/README.md) |
@@ -103,6 +121,11 @@ The browser tests start their own dev server on port 5199 and drive the Google C
 
 ```
 src/
+  visit/    The visitor's version: its screens, its saved record, and the table in visit/stage/
+  story/    Each place's guided story, as plain data
+  atlas/    The outline of the country (Natural Earth, public domain)
+  archive/  Licensed photographs and maps, listed in content/pictures.ts
+  lab/      The developer's version
   world/    Places, as plain data: sites, the two street layouts, collision boxes
   content/  The source registry and the rules that keep sourced content honest
   player/   Movement and collision (pure functions) and the first-person controller
@@ -203,7 +226,7 @@ Sound and light:
 The real site:
 
 - **The model is simplified on purpose.** Capitals are blocks, railings are plain bars, finials are balls. It is not a record of the building's detail.
-- **Sources are cited, not shown.** No photograph or map appears in the game.
+- **Sources are cited, not shown, in the developer's version.**
 - **The assumption behind each estimate is in the data, not on screen.** The evidence view shows the kind, not the sentence.
 - **The evidence view relies on three colours.** They differ in lightness and are named on screen, but a box cannot be asked which kind it is.
 - **The edges are invisible.** Where the reconstruction stops, the player stops, and nothing is drawn to say why.
@@ -220,7 +243,7 @@ Time shift:
 Observation and discovery:
 
 - **On the street, three points of interest and one connection.** All invented.
-- **The journal is not saved.** It is empty again after a reload.
+- **The journal is not saved here.** The visitor's version saves it.
 - **Sight and targets are boxes, not what is drawn.** The building's open veranda counts as solid, and round props as square. At grazing angles what you see and what the game allows can differ slightly.
 - **Locations need a downward look**, as described above. This may need tuning.
 - **The connection is written by hand.** The game does not work out that two observations are of the same place.
@@ -240,7 +263,7 @@ Movement and world:
 
 - **Flat world only.** There is no gravity, jumping, stairs or slopes; the camera stays 1.7 m above the ground. Sidewalks are drawn 12 cm high but you do not step up onto them.
 - **Box collision only.** Every solid is an axis-aligned box, including round props such as barrels and the well, so their corners block you slightly outside the visible curve. Rotated buildings are not possible yet.
-- **Desktop only.** No touch or gamepad controls.
+- **No gamepad controls**, and no touch in the developer's version.
 - **No settings.** Mouse sensitivity and movement speed are constants in `src/player/movement.ts`.
 - **A key held through a pause** resumes only when the keyboard repeats it or you press it again.
 
@@ -253,4 +276,4 @@ Presentation and tooling:
 - **The production build warns about a large chunk.** That is three.js; code splitting is not set up yet.
 - **Only Chrome is tested.**
 
-Not started, by design: real historical content with sources, AI characters, missions, saving, and any backend.
+Not started, by design: AI characters, missions, and any backend.

@@ -1,3 +1,4 @@
+import type { Story } from '../story/types'
 import type { Era, Evidence, Site } from '../world/types'
 import { within, type Source, type SourceId } from './sources'
 
@@ -233,9 +234,64 @@ function citedBy(site: Site): SourceId[] {
   return ids
 }
 
-/** Everything: the registry, each site, and what only shows across sites. */
-export function checkAll(sites: readonly Site[], sources: readonly Source[]): Problem[] {
-  const problems = [...checkSources(sources), ...sites.flatMap((site) => checkSite(site, sources))]
+/** A guided story against its site and the registry. A story spans eras, so its statements are held to no single date. */
+export function checkStory(story: Story, sites: readonly Site[], sources: readonly Source[]): Problem[] {
+  const problems: Problem[] = []
+  const add = (rule: Rule, where: string, detail: string) => problems.push({ rule, where, detail })
+  const at = `story ${story.site}`
+  const site = sites.find((candidate) => candidate.id === story.site)
+  if (!site) {
+    add('bad-reference', at, 'tells of a site that does not exist')
+    return problems
+  }
+  const known = new Set(sources.map((source) => source.id))
+  const pois = new Set(site.eras.flatMap((era) => era.world.pointsOfInterest.map((poi) => poi.id)))
+  const connections = new Set(site.connections.map((connection) => connection.id))
+  const cite = (ids: readonly SourceId[], where: string) => {
+    for (const id of ids) if (!known.has(id)) add('source-missing', where, `cites ${id}, which is not in the registry`)
+  }
+
+  for (const id of duplicates([...story.steps, ...story.claims].map((part) => part.id))) {
+    add('duplicate-id', `${at}/${id}`, 'used more than once')
+  }
+  for (const step of story.steps) {
+    const where = `${at}/${step.id}`
+    if (step.title.trim() === '' || step.lead.trim() === '') add('empty-text', where, 'has no title or lead')
+    for (const statement of step.statements ?? []) {
+      if (statement.text.trim() === '') add('empty-text', where, 'says nothing')
+      if (statement.kind === 'unknown') continue
+      if (statement.sources.length === 0) add('uncited', where, `a ${statement.kind} statement needs a source`)
+      cite(statement.sources, where)
+    }
+    cite(step.records ?? [], where)
+    for (const id of [...(step.look ?? []), ...(step.quotes ?? []).flatMap(({ poi }) => poi ?? [])]) {
+      if (!pois.has(id)) add('bad-reference', where, `points to ${id}, which is not in this site`)
+    }
+    for (const { connection } of step.quotes ?? []) {
+      if (connection && !connections.has(connection)) add('bad-reference', where, `quotes ${connection}, which is not in this site`)
+    }
+  }
+  for (const claim of story.claims) {
+    const where = `${at}/${claim.id}`
+    if (claim.sources.length === 0) add('uncited', where, 'says how something is known without a source')
+    if (claim.why.trim() === '') add('empty-text', where, 'does not say why')
+    cite(claim.sources, where)
+  }
+  return problems
+}
+
+const citedByStory = (story: Story): SourceId[] => [
+  ...story.steps.flatMap((step) => (step.statements ?? []).flatMap((statement) => (statement.kind === 'unknown' ? [] : [...statement.sources]))),
+  ...story.claims.flatMap((claim) => claim.sources),
+]
+
+/** Everything: the registry, each site and story, and what only shows across them. */
+export function checkAll(sites: readonly Site[], sources: readonly Source[], stories: readonly Story[] = []): Problem[] {
+  const problems = [
+    ...checkSources(sources),
+    ...sites.flatMap((site) => checkSite(site, sources)),
+    ...stories.flatMap((story) => checkStory(story, sites, sources)),
+  ]
   const repeated = (kind: string, ids: readonly string[]) => {
     for (const id of duplicates(ids)) {
       problems.push({ rule: 'duplicate-id', where: `${kind} ${id}`, detail: 'used more than once' })
@@ -250,7 +306,7 @@ export function checkAll(sites: readonly Site[], sources: readonly Source[]): Pr
   )
   repeated('connection', sites.flatMap((site) => site.connections.map((connection) => connection.id)))
 
-  const cited = new Set(sites.flatMap(citedBy))
+  const cited = new Set([...sites.flatMap(citedBy), ...stories.flatMap(citedByStory)])
   for (const source of sources) {
     if (!cited.has(source.id)) {
       problems.push({ rule: 'source-unused', where: `source ${source.id}`, detail: 'nothing cites it' })

@@ -30,7 +30,8 @@ export function setUpGame({ beforeLoad, expectedErrors }: GameOptions = {}) {
       if (message.type() === 'error') note(message.text())
     })
     await beforeLoad?.(page)
-    await page.goto('/')
+    // The developer's view, which holds the test street and every key.
+    await page.goto('/?lab')
     await page.waitForFunction(
       () => window.__TM__?.player != null && window.__TM__.store.getState().player != null,
     )

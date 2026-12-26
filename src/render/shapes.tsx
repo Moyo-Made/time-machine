@@ -4,13 +4,18 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  ConeGeometry,
   CylinderGeometry,
+  ExtrudeGeometry,
   IcosahedronGeometry,
+  LatheGeometry,
+  Matrix4,
   Object3D,
+  Shape,
+  Vector2,
   type InstancedMesh,
   type MeshStandardMaterial,
 } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Building, Cardinal, Footprint, Prop, Surface } from '../world/types'
 import { DARK, PLACEHOLDER, TONE, TONE_COLOUR, TONE_FACETED, TONE_SHEET } from './palette'
 import { hash, seeded } from './seeded'
@@ -26,7 +31,14 @@ import { hash, seeded } from './seeded'
 
 const BOX = new BoxGeometry(1, 1, 1)
 const CYLINDER = new CylinderGeometry(0.5, 0.5, 1, 12)
-const CONE = new ConeGeometry(0.5, 1, 10)
+/** A canopy one unit wide with a short hanging edge, closed underneath. */
+const CANOPY = new LatheGeometry(
+  [[0, 0.44], [0.2, 0.34], [0.4, 0.06], [0.5, -0.2], [0.5, -0.44], [0.485, -0.44], [0.485, -0.2], [0.38, 0], [0, 0.32]]
+    .map(([x, y]) => new Vector2(x, y))
+    .reverse(),
+  10,
+).toNonIndexed()
+CANOPY.computeVertexNormals()
 const MOUND = new IcosahedronGeometry(0.5, 1)
 
 interface ShapeProps<T extends Footprint> {
@@ -44,42 +56,83 @@ export function Umbrella({ entity: f, flat }: ShapeProps<Prop>) {
   return (
     <>
       <mesh geometry={CYLINDER} material={flat ?? DARK} position={[f.x, f.height / 2, f.z]} scale={[0.07, f.height, 0.07]} castShadow />
-      <mesh geometry={CONE} material={canopy} position={[f.x, f.height - 0.22, f.z]} scale={[2.6, 0.5, 2.6]} castShadow receiveShadow />
+      <mesh geometry={CANOPY} material={canopy} position={[f.x, f.height - 0.22, f.z]} scale={[2.6, 0.5, 2.6]} castShadow receiveShadow />
     </>
   )
 }
 
-/** A minibus: a body, a band of windows, four wheels. No markings. */
+const FLOOR = 0.42
+const WHEEL = 0.36
+
+/** A minibus body seen from the side, its front towards +x, as wide as `across`. */
+function minibusBody(length: number, height: number, across: number) {
+  const bevel = 0.07
+  const [back, front, low, high] = [-length / 2 + bevel, length / 2 - bevel, FLOOR + bevel, height - bevel]
+  const outline = new Shape()
+  outline.moveTo(back, low)
+  outline.lineTo(back, high - 0.28)
+  outline.quadraticCurveTo(back, high, back + 0.28, high)
+  outline.lineTo(front - 0.95, high)
+  outline.quadraticCurveTo(front - 0.72, high, front - 0.62, high - 0.16)
+  outline.lineTo(front - 0.16, 1.16)
+  outline.quadraticCurveTo(front, 1.1, front, 0.92)
+  outline.lineTo(front, low)
+  const body = new ExtrudeGeometry(outline, {
+    depth: across - bevel * 2,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+    curveSegments: 4,
+  })
+  return body.translate(0, 0, -across / 2 + bevel)
+}
+
+/** Its glass and wheels, in one piece. */
+function minibusDark(length: number, height: number, across: number) {
+  const parts: BufferGeometry[] = []
+  const glassTop = height - 0.3
+  const glassHeight = glassTop - 1.2
+  const back = -length / 2 + 0.3
+  const reach = length - 1.45
+  const panes = 3
+  for (let pane = 0; pane < panes; pane++) {
+    const wide = reach / panes - 0.09
+    const x = back + (reach / panes) * (pane + 0.5)
+    parts.push(new BoxGeometry(wide, glassHeight, across + 0.02).translate(x, glassTop - glassHeight / 2, 0))
+  }
+  // The windscreen lies along the slope of the front.
+  const slope = Math.atan2(height - 0.07 - 0.16 - 1.16, 0.46)
+  const tilt = new Matrix4().makeRotationZ(-slope)
+  const screen = new BoxGeometry(0.62, 0.03, across - 0.34).applyMatrix4(tilt)
+  parts.push(screen.translate(length / 2 - 0.07 - 0.39 + 0.05, (height - 0.23 + 1.16) / 2 + 0.03, 0))
+  for (const end of [-1, 1])
+    for (const side of [-1, 1])
+      parts.push(
+        new CylinderGeometry(WHEEL, WHEEL, 0.24, 18)
+          .rotateX(Math.PI / 2)
+          .translate(end * (length / 2 - 0.95), WHEEL, side * (across / 2 - 0.08)),
+      )
+  const merged = mergeGeometries(parts)
+  parts.forEach((part) => part.dispose())
+  return merged
+}
+
+/**
+ * A minibus: a body, its glass, four wheels. No markings. Which way each one
+ * faced is not claimed, and its front is always drawn at the same end.
+ */
 export function Minibus({ entity: f, flat }: ShapeProps<Prop>) {
   const lengthwise = alongX(f)
   const length = lengthwise ? f.width : f.depth
   const across = lengthwise ? f.depth : f.width
-  const body = flat ?? TONE[f.tone ?? 'yellow']
-  const dark = flat ?? DARK
-  const wheel = 0.36
-  const size = (long: number, high: number, wide: number): [number, number, number] =>
-    lengthwise ? [long, high, wide] : [wide, high, long]
-  const at = (along: number, y: number, sideways: number): [number, number, number] =>
-    lengthwise ? [f.x + along, y, f.z + sideways] : [f.x + sideways, y, f.z + along]
+  const body = useMemo(() => minibusBody(length, f.height, across), [length, f.height, across])
+  const dark = useMemo(() => minibusDark(length, f.height, across), [length, f.height, across])
 
   return (
-    <>
-      <mesh geometry={BOX} material={body} position={[f.x, 0.4 + (f.height - 0.4) / 2, f.z]} scale={size(length, f.height - 0.4, across)} castShadow receiveShadow />
-      <mesh geometry={BOX} material={dark} position={[f.x, f.height - 0.52, f.z]} scale={size(length * 0.86, 0.42, across + 0.02)} />
-      {[-1, 1].flatMap((end) =>
-        [-1, 1].map((side) => (
-          <mesh
-            key={`${end}${side}`}
-            geometry={CYLINDER}
-            material={dark}
-            position={at(end * (length / 2 - 0.95), wheel, side * (across / 2 - 0.06))}
-            rotation={lengthwise ? [Math.PI / 2, 0, 0] : [0, 0, Math.PI / 2]}
-            scale={[wheel * 2, 0.24, wheel * 2]}
-            castShadow
-          />
-        )),
-      )}
-    </>
+    <group position={[f.x, 0, f.z]} rotation={[0, lengthwise ? 0 : Math.PI / 2, 0]}>
+      <mesh geometry={body} material={flat ?? TONE[f.tone ?? 'yellow']} castShadow receiveShadow />
+      <mesh geometry={dark} material={flat ?? DARK} castShadow />
+    </group>
   )
 }
 
