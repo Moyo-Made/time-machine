@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { pictureOf } from '../content/pictures'
+import { CLUES, STOOD, type Placement } from '../story/case'
 import { MATCH } from '../story/match'
+import { isStarted, NO_CASEWORK, unsupported, type Casework } from './casework'
 import { edgeAt, stage } from './stage/stage'
 import type { SourceId } from '../content/sources'
 import { findPoi } from '../discovery/catalogue'
@@ -30,7 +32,7 @@ export type Sheet =
   | { readonly kind: 'record' }
   | { readonly kind: 'help' }
 
-interface VisitState {
+interface VisitState extends Casework {
   begun: boolean
   step: number
   place: 'table' | 'street'
@@ -41,6 +43,10 @@ interface VisitState {
   sheet: Sheet | null
   /** What was open before a source was opened from it, so that closing goes back. */
   under: Sheet | null
+  /** The part of the case being played, over everything else. */
+  part: 'changed' | null
+  /** Whether the case file is open. */
+  file: boolean
   /** Looking for where the photograph was taken from, then for what the model leaves out of it. */
   match: 'seeking' | 'found' | null
   /** The photograph the camera is lined up with, if any. */
@@ -52,7 +58,16 @@ interface VisitState {
   begin: () => void
   startMatch: () => void
   settleMatch: () => void
-  leaveMatch: () => void
+  leaveMatch: (to: 'changed' | 'story') => void
+  startChanged: () => void
+  putIn: (finding: string, placement: Placement) => void
+  earn: (clues: readonly string[]) => void
+  openFile: () => void
+  closeFile: () => void
+  fill: (key: string, value: string) => void
+  closePage: () => void
+  /** Leaves the case for the story. */
+  toStory: () => void
   goTo: (step: number) => void
   goDown: () => void
   goUp: () => void
@@ -79,7 +94,13 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
   edge: STORY.opening.edge,
   sheet: null,
   under: null,
+  part: null,
+  file: false,
   match: null,
+  clues: saved.clues,
+  placed: saved.placed,
+  filled: saved.filled,
+  closed: saved.closed,
   lineUp: null,
   answers: saved.answers,
   note: saved.note,
@@ -97,15 +118,37 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
     set({ match: 'seeking', place: 'street', travelling: true, sheet: null, under: null, lineUp: null })
   },
   settleMatch: () => {
-    if (get().match === 'seeking') set({ match: 'found', lineUp: MATCH.picture })
+    if (get().match !== 'seeking') return
+    set({ match: 'found', lineUp: MATCH.picture })
+    get().earn([STOOD.id])
   },
-  leaveMatch: () => {
+  leaveMatch: (to) => {
     if (!get().match) return
     // The table is a different picture altogether, so it is cut to and not travelled to.
     stage.down = 0
     stage.lined = 0
     set({ match: null, place: 'table', travelling: false, lineUp: null })
-    get().begin()
+    if (to === 'story') get().begin()
+    else get().startChanged()
+  },
+  startChanged: () => set({ part: 'changed', file: false }),
+  putIn: (finding, placement) => set((state) => ({ placed: { ...state.placed, [finding]: placement } })),
+  earn: (found) => {
+    const clues = CLUES.map((clue) => clue.id).filter((id) => found.includes(id) || get().clues.includes(id))
+    const added = clues.length - get().clues.length
+    if (added === 0) return
+    set({ clues })
+    if (added === 1) useGameStore.getState().showNotice('One clue added to the case file')
+  },
+  openFile: () => set({ file: true }),
+  closeFile: () => set({ file: false }),
+  fill: (key, value) => set((state) => ({ filled: { ...state.filled, [key]: value } })),
+  closePage: () => {
+    if (!unsupported(get().filled)) set({ closed: true })
+  },
+  toStory: () => {
+    set({ part: null, file: false })
+    if (!get().begun) get().begin()
   },
   goTo: (step) => {
     const next = STORY.steps[step]
@@ -160,6 +203,9 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
       edge: STORY.opening.edge,
       sheet: null,
       under: null,
+      ...NO_CASEWORK,
+      part: null,
+      file: false,
       match: null,
       lineUp: null,
       answers: {},
@@ -177,20 +223,23 @@ export function stepAt(index: number): Step {
   return step.withoutPicture && !hasPlan ? { ...step, ...step.withoutPicture } : step
 }
 
-/** Whether there is an earlier visit to go back to. */
-export const hasSavedVisit = () => readVisit(storage, STORY).begun
+/** What was left on this device by an earlier visit. */
+export const savedVisit = () => readVisit(storage, STORY)
+
+const CASEWORK = ['clues', 'placed', 'filled', 'closed'] as const
 
 /** Restores the journal, then keeps the device's copy in step. Returns the function that stops it. */
 export function rememberVisit() {
   useGameStore.setState({ journal: readVisit(storage, STORY).journal })
 
   const write = () => {
-    const { begun, step, answers, note } = useVisitStore.getState()
-    if (begun) writeVisit(storage, STORY, { begun, step, answers, note, journal: useGameStore.getState().journal })
+    const { begun, step, answers, note, clues, placed, filled, closed } = useVisitStore.getState()
+    const casework = { clues, placed, filled, closed }
+    if (begun || isStarted(casework)) writeVisit(storage, STORY, { begun: begun || savedVisit().begun, step, answers, note, ...casework, journal: useGameStore.getState().journal })
   }
   const stops = [
     useVisitStore.subscribe((now, before) => {
-      if (now.begun !== before.begun || now.step !== before.step || now.answers !== before.answers || now.note !== before.note) write()
+      if (now.begun !== before.begun || now.step !== before.step || now.answers !== before.answers || now.note !== before.note || CASEWORK.some((key) => now[key] !== before[key])) write()
     }),
     useGameStore.subscribe((now, before) => {
       if (now.journal !== before.journal) write()

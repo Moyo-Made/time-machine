@@ -5,6 +5,7 @@ import { eraLabel } from '../era/eras'
 import type { PlayerPad } from '../player/input'
 import { useGameStore } from '../state/gameStore'
 import { MATCH } from '../story/match'
+import { CaseButton } from './CaseFile'
 import { judge, omissionAt } from './matching'
 import { lineUpFrame } from './stage/stage'
 import { Stick } from './Street'
@@ -24,7 +25,7 @@ const onResize = (change: () => void) => {
 interface MatchProps {
   pad: PlayerPad
   coarse: boolean
-  onLeave: () => void
+  onLeave: (to: 'changed' | 'story') => void
 }
 
 /** Stand where a photographer stood, then find what the model leaves out of the photograph. */
@@ -114,6 +115,7 @@ export function Match({ pad, coarse, onLeave }: MatchProps) {
         )}
       </header>
 
+      <CaseButton />
       {!found && coarse && <Stick pad={pad} />}
 
       <section className="match-bar">
@@ -150,8 +152,8 @@ export function Match({ pad, coarse, onLeave }: MatchProps) {
                   Show me one
                 </button>
               )}
-              <button type="button" className={spotted.length > 0 ? 'plate' : 'quiet'} onClick={onLeave} data-testid="match-done">
-                {spotted.length > 0 ? 'On to the story' : 'Skip to the story'}
+              <button type="button" className={spotted.length > 0 ? 'plate' : 'quiet'} onClick={() => onLeave('changed')} data-testid="match-done">
+                {spotted.length > 0 ? 'What changed?' : 'Go on'}
               </button>
             </>
           ) : (
@@ -162,7 +164,7 @@ export function Match({ pad, coarse, onLeave }: MatchProps) {
               <button type="button" className="quiet" id="match-fade" onClick={() => setSolid((was) => !was)} aria-pressed={solid} data-testid="match-fade">
                 {solid ? 'See through it' : 'See it clearly'} {!coarse && <kbd>F</kbd>}
               </button>
-              <button type="button" className="quiet" onClick={onLeave} data-testid="match-leave">
+              <button type="button" className="quiet" onClick={() => onLeave('story')} data-testid="match-leave">
                 Skip to the story
               </button>
             </>

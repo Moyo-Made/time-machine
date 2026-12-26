@@ -78,6 +78,8 @@ test.describe('the photograph match on a desktop', () => {
     await page.getByTestId('match-compare').click()
     await expect(photo).toHaveCSS('opacity', '0')
     await page.getByTestId('match-done').click()
+    await expect(page.getByTestId('changed')).toBeVisible()
+    await page.getByTestId('changed-leave').click()
     await expect(page.getByTestId('step-country')).toBeVisible()
     await goToStep(page, 'world')
     await expect(page.getByTestId('marker-front')).toBeVisible()

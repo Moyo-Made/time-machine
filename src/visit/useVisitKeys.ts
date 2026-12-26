@@ -36,6 +36,14 @@ export function useVisitKeys(player: RefObject<PlayerHandle | null>) {
       const visit = useVisitStore.getState()
       const game = useGameStore.getState()
 
+      // The file closes itself on Escape, and has its own fields to type in.
+      if (visit.file) return
+      if (event.code === 'KeyC' && !event.repeat && !typing(event.target) && (visit.begun || visit.match || visit.part)) {
+        visit.openFile()
+        return
+      }
+      if (visit.part) return
+
       if (event.code === 'Escape' && !event.repeat) {
         if (visit.match) return
         if (visit.lineUp) visit.setLineUp(null)

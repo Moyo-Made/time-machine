@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { pictureOf } from '../content/pictures'
 import { MATCH } from '../story/match'
-import { hasSavedVisit, STORY, useVisitStore } from './visitStore'
+import { isStarted } from './casework'
+import { savedVisit, STORY, useVisitStore } from './visitStore'
 
 const [asked, rest] = STORY.question.split(/(?<=,) /)
 
 export function Opening({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
   const { begin, startOver } = useVisitStore.getState()
-  const [earlier] = useState(hasSavedVisit)
+  const [saved] = useState(savedVisit)
+  const earlier = saved.begun
+  const started = isStarted(saved)
   const playable = pictureOf(MATCH.picture)?.stood !== undefined
 
   const story = (
@@ -17,7 +20,7 @@ export function Opening({ ready, onPlay }: { ready: boolean; onPlay: () => void 
   )
   const game = playable && (
     <button type="button" className={earlier ? 'quiet' : 'plate'} onClick={onPlay} disabled={!ready} data-testid="play">
-      {earlier ? 'Match the photograph' : 'Start looking'}
+      {saved.closed ? 'Open the case file' : started ? 'Go on with the case' : earlier ? 'Match the photograph' : 'Start looking'}
     </button>
   )
 
@@ -31,7 +34,7 @@ export function Opening({ ready, onPlay }: { ready: boolean; onPlay: () => void 
       <div className="row">
         {earlier ? story : game}
         {earlier ? game : story}
-        {earlier && (
+        {(earlier || started) && (
           <button
             type="button"
             className="quiet"

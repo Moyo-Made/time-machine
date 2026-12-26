@@ -1,13 +1,14 @@
 import { findPoi } from '../discovery/catalogue'
 import { discover, EMPTY_JOURNAL, type Journal } from '../discovery/journal'
 import type { Story, Verdict } from '../story/types'
+import { NO_CASEWORK, parseCasework, type Casework } from './casework'
 
 // What a visit leaves on the visitor's own device. Nothing here is sent
 // anywhere. Whatever is read back is checked against the story and the world
 // as they are now, so an old or damaged record can lose things but never
 // break the page.
 
-export interface SavedVisit {
+export interface SavedVisit extends Casework {
   readonly begun: boolean
   readonly step: number
   readonly journal: Journal
@@ -15,7 +16,7 @@ export interface SavedVisit {
   readonly note: string
 }
 
-export const EMPTY_VISIT: SavedVisit = { begun: false, step: 0, journal: EMPTY_JOURNAL, answers: {}, note: '' }
+export const EMPTY_VISIT: SavedVisit = { begun: false, step: 0, journal: EMPTY_JOURNAL, answers: {}, note: '', ...NO_CASEWORK }
 
 export const NOTE_LIMIT = 2000
 
@@ -54,6 +55,7 @@ export function parseVisit(text: string | null, story: Story): SavedVisit {
     journal,
     answers,
     note: typeof saved.note === 'string' ? saved.note.slice(0, NOTE_LIMIT) : '',
+    ...parseCasework(saved),
   }
 }
 
@@ -65,6 +67,10 @@ export const formatVisit = (visit: SavedVisit) =>
     found: visit.journal.entries.map((entry) => entry.poiId),
     answers: visit.answers,
     note: visit.note,
+    clues: visit.clues,
+    placed: visit.placed,
+    filled: visit.filled,
+    closed: visit.closed,
   })
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>

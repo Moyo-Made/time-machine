@@ -13,10 +13,10 @@ The question is unchanged: *What happened to Ilojo Bar, and how do we know?* Ilo
 | Part | What the visitor does | What it teaches | Records | State |
 |---|---|---|---|---|
 | 1. Stand where they stood | Walks until the street matches a photograph, then finds what the model leaves out | A model is a choice; a photograph has a place and a day | C-12 | Built |
-| 2. What changed? | Compares 17 July with 1 August and sorts what they find: changed, the same, or cannot be seen | Not seeing a thing is not proof that it is gone | C-10, C-11, C-12, C-13 | Next |
+| 2. What changed? | Compares 17 July with 1 August and sorts what they find: changed, the same, or cannot be seen | Not seeing a thing is not proof that it is gone | C-10, C-11, C-12, C-13 | Built, [to be played](milestone-10/) |
 | 3. How old was it? | Weighs the competing dates by what each one rests on | A date is only as good as its source | T-thesis | Later |
 | 4. Seven weeks | Compares 1 August with 18 September and marks what the records prove | The difference between what is seen and who is said to have done it | C-12, C-13, W-2016, T-thesis | Later |
-| 5. Close the case | Completes sentences from the clues collected | Saying how something is known, and when it is not | All of them | The case file starts next |
+| 5. Close the case | Completes sentences from the clues collected | Saying how something is known, and when it is not | All of them | Case file and page one built |
 
 ### What part 2 can rest on
 

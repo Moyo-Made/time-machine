@@ -1,0 +1,467 @@
+/* The case: comparing photographs, and the file. Words sit on pale paper. */
+
+.sheet {
+  --danfo: #f8b410;
+  --black: #14130f;
+  --red: #d8281e;
+  --paper: #f6f1e4;
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--black);
+}
+
+.sheet > header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 24px;
+  padding: 10px 170px 29px 28px;
+  background:
+    linear-gradient(var(--danfo) 0 7px, var(--black) 7px 14px, var(--danfo) 14px 19px, var(--black) 19px) bottom / 100% 26px no-repeat,
+    var(--danfo);
+}
+
+.sheet > header p {
+  font-weight: 600;
+}
+
+.sheet :is(h1, h2) {
+  font-family: Anton, Impact, sans-serif;
+  font-weight: 400;
+  line-height: 1.12;
+  text-transform: uppercase;
+}
+
+.sheet h1 {
+  font-size: 2.25rem;
+}
+
+.sheet :is(h1, h2):focus {
+  outline: none;
+}
+
+.sheet h2 {
+  font-size: 1.5rem;
+}
+
+.sheet :is(.quiet, a, .small, small) {
+  color: inherit;
+}
+
+.sheet :is(.quiet, a) {
+  text-decoration-color: var(--red);
+}
+
+.sheet :is(button, a, select):focus-visible,
+.case-button:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.case-button {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 20px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  background: #14130f;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.case-button span {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 6px;
+  background: #f8b410;
+  color: #14130f;
+  text-align: center;
+}
+
+.choice {
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 2px solid var(--black);
+  background: none;
+  font-weight: 600 !important;
+}
+
+.choice[aria-pressed='true'] {
+  background: var(--black);
+  color: var(--danfo);
+}
+
+.verdict {
+  min-height: 1.5em;
+  font-weight: 600;
+}
+
+.sheet .tag {
+  position: static;
+  padding: 3px 12px;
+  font-size: 0.9375rem;
+  rotate: -1.5deg;
+}
+
+.notice-case {
+  top: 64px;
+  right: 20px;
+  left: auto;
+  transform: none;
+}
+
+/* A photograph to look closely at ----------------------------------------- */
+
+.look {
+  margin: 0;
+}
+
+.look-frame {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: var(--look, 20rem);
+  overflow: hidden;
+  background: var(--black);
+}
+
+.look-sheet {
+  position: relative;
+  cursor: zoom-in;
+  transition: transform 450ms ease-in-out;
+}
+
+.look-sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.look-sheet i {
+  position: absolute;
+  box-sizing: border-box;
+  border: 0 solid var(--red);
+  pointer-events: none;
+}
+
+.look-whole {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 0;
+  background: var(--danfo);
+  font-weight: 600 !important;
+}
+
+.look figcaption {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+/* What changed? ------------------------------------------------------------ */
+
+.prints {
+  --look: clamp(210px, 46vh, 620px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 10px 28px 0;
+}
+
+.prints-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sorting,
+.sorted {
+  display: grid;
+  gap: 8px;
+  padding: 10px 28px 16px;
+}
+
+.sorted {
+  gap: 12px;
+  max-width: 46rem;
+}
+
+.sorting {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: 32px;
+}
+
+.asked {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.sorting .row {
+  gap: 8px 12px;
+}
+
+.sorting > .row {
+  grid-column: 2;
+  align-self: start;
+}
+
+.findings {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.findings button {
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 5px 10px;
+  border: 0;
+  border-top: 4px solid #cfc7b2;
+  background: #e9e2cf;
+  font-size: 0.875rem !important;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.findings small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.findings button[aria-current='true'] {
+  border-top-color: var(--red);
+  background: var(--danfo);
+}
+
+.sorting .verdict {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+/* The file ----------------------------------------------------------------- */
+
+.file {
+  position: fixed;
+  width: min(68rem, 100vw);
+  max-width: none;
+  height: min(54rem, 100dvh);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+.file::backdrop {
+  background: rgb(20 19 15 / 0.7);
+}
+
+.file-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px 36px;
+  padding: 20px 28px 32px;
+}
+
+.file-body > section {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.clues {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clues li {
+  --look: 15rem;
+  display: grid;
+  gap: 2px;
+  padding-left: 14px;
+  border-left: 5px solid var(--danfo);
+}
+
+.clues p {
+  line-height: 1.4;
+}
+
+.clues .small button {
+  min-height: 32px;
+  margin-right: 12px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.page ol {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page li {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  background: #fff;
+}
+
+.page label {
+  font-weight: 600;
+}
+
+.page select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 3px solid var(--black);
+  border-radius: 0;
+  background: var(--danfo);
+  color: var(--black);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.page select:disabled {
+  background: #e9e2cf;
+  opacity: 1;
+}
+
+.page .plate {
+  justify-self: start;
+}
+
+.stamp {
+  justify-self: start;
+  padding: 2px 16px;
+  border: 4px solid var(--red);
+  color: var(--red);
+  font-family: Anton, Impact, sans-serif;
+  font-size: 1.75rem;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+
+@media (max-width: 820px), (max-aspect-ratio: 1 / 1) {
+  .sheet > header {
+    padding: 8px 134px 29px 16px;
+  }
+
+  .sheet h1 {
+    font-size: 1.625rem;
+  }
+
+  .sheet > header p {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .sheet h2 {
+    font-size: 1.25rem;
+  }
+
+  .case-button {
+    top: 8px;
+    right: 12px;
+    padding: 6px 10px;
+    font-size: 0.875rem !important;
+  }
+
+  .notice-case {
+    top: 58px;
+    right: 12px;
+    width: 104px;
+    padding: 4px 8px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .match-top {
+    padding-right: 130px;
+  }
+
+  .prints {
+    --look: clamp(190px, 34vh, 420px);
+    gap: 8px;
+    padding: 6px 12px 0;
+  }
+
+  .prints-day {
+    flex-wrap: wrap;
+  }
+
+  .prints-day .quiet {
+    font-size: 0.875rem;
+  }
+
+  .look figcaption {
+    font-size: 0.6875rem;
+  }
+
+  .sorting,
+  .sorted {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 12px 16px;
+  }
+
+  .sorting .verdict {
+    grid-row: auto;
+  }
+
+  .sorting > .row {
+    grid-column: 1;
+  }
+
+  .choice {
+    padding: 6px 10px;
+    font-size: 0.875rem !important;
+  }
+
+  .findings {
+    grid-row: auto;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .file-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 16px 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bar .wordmark {
+    display: none;
+  }
+}

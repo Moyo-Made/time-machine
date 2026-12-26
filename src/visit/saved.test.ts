@@ -9,6 +9,10 @@ const visit: SavedVisit = {
   journal: discover(discover(EMPTY_JOURNAL, 'front', 'ilojo-2016-08-01'), 'rubble', 'ilojo-2016-09-18'),
   answers: { cleared: 'seen', joined: 'unknown' },
   note: 'The sound of the market.',
+  clues: ['stood', 'tape'],
+  placed: { tape: 'hidden', figure: 'changed' },
+  filled: { tape: 'unknown', 'tape.why': 'tape' },
+  closed: false,
 }
 const raw = (change: object) => JSON.stringify({ ...JSON.parse(formatVisit(visit)), ...change })
 
@@ -23,6 +27,12 @@ describe('a remembered visit', () => {
     const read = parseVisit(raw({ found: ['front', 'gone', 7, 'front'], answers: { cleared: 'seen', gone: 'seen', joined: 'maybe' } }), story)
     expect(read.journal.entries.map((entry) => entry.poiId)).toEqual(['front'])
     expect(read.answers).toEqual({ cleared: 'seen' })
+  })
+
+  it('keeps only casework the case still has, and never a page that does not hold up', () => {
+    const read = parseVisit(raw({ clues: ['tape', 'gone', 4], placed: { tape: 'lost', gone: 'same', door: 'hidden' }, filled: { tape: 'up', market: 'sang', 'tape.why': 'figure' }, closed: true }), story)
+    expect(read).toMatchObject({ clues: ['tape'], placed: { door: 'hidden' }, filled: { tape: 'up' }, closed: false })
+    expect(parseVisit(raw({ clues: undefined, placed: 3, filled: null, closed: 'yes' }), story)).toMatchObject({ clues: [], placed: {}, filled: {}, closed: false })
   })
 
   it('keeps the step inside the story and the note inside its limit', () => {

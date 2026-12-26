@@ -11,7 +11,11 @@ import { preloadModels } from '../render/models'
 import { PerfProbe } from '../render/PerfProbe'
 import { PoiMarkers } from '../render/PoiMarkers'
 import { useGameStore, type PerfSample } from '../state/gameStore'
+import { STOOD } from '../story/case'
 import { MATCH } from '../story/match'
+import { CaseFile } from './CaseFile'
+import { sorted } from './casework'
+import { Changed } from './Changed'
 import { canDraw3D, firstQuality, QUALITY, SLOW_SAMPLES, TOO_SLOW_MS, useCoarsePointer, useReducedMotion } from './device'
 import { EdgeControl } from './EdgeControl'
 import { EvidenceKey, HelpSheet } from './HelpSheet'
@@ -36,6 +40,7 @@ import { useVisitKeys } from './useVisitKeys'
 import { FIRST_DAY, rememberVisit, stepAt, STORY, useVisitStore } from './visitStore'
 import './visit.css'
 import './danfo.css'
+import './case.css'
 
 preloadModels('ilojo-bar')
 useGameStore.setState({ era: FIRST_DAY })
@@ -87,6 +92,8 @@ function Table() {
   const under = useVisitStore((state) => state.under)
   const lineUp = useVisitStore((state) => state.lineUp)
   const match = useVisitStore((state) => state.match)
+  const part = useVisitStore((state) => state.part)
+  const file = useVisitStore((state) => state.file)
   const era = useGameStore((state) => state.era)
   const engaged = useGameStore((state) => state.engaged)
   const journal = useGameStore((state) => state.journal)
@@ -101,7 +108,7 @@ function Table() {
     if (import.meta.env.DEV) return watchPlayer(player, config.radius)
   }, [])
 
-  const walking = place === 'street' && !travelling && !sheet && !lineUp
+  const walking = place === 'street' && !travelling && !sheet && !lineUp && !file
   useEffect(() => {
     useGameStore.getState().setEngaged(walking)
     // Reading needs the mouse back.
@@ -172,10 +179,27 @@ function Table() {
     player.current?.teleport(x, z, yaw)
     useVisitStore.getState().startMatch()
   }, [])
-  const leave = useCallback(() => {
+  const leave = useCallback((to: 'changed' | 'story') => {
     player.current?.teleport(spawn.x, spawn.z, spawn.yaw)
-    useVisitStore.getState().leaveMatch()
+    useVisitStore.getState().leaveMatch(to)
   }, [])
+
+  /** To whatever comes next in the case. */
+  const goOn = useCallback(() => {
+    const { clues, startChanged, openFile, closeFile } = useVisitStore.getState()
+    if (!clues.includes(STOOD.id) && !sorted(clues)) {
+      closeFile()
+      if (!useVisitStore.getState().match) play()
+    } else if (!sorted(clues)) {
+      if (useVisitStore.getState().match) leave('changed')
+      else startChanged()
+    } else openFile()
+  }, [play, leave])
+
+  const toStory = useCallback(() => {
+    if (useVisitStore.getState().match) leave('story')
+    useVisitStore.getState().toStory()
+  }, [leave])
 
   const onReady = useCallback(() => setReady(true), [])
   if (lost) return <Reading reason="The 3D model stopped working on this device, so here is the whole story as a page." />
@@ -183,6 +207,7 @@ function Table() {
   return (
     <div className={`visit at-${place}${begun || match ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
       <Canvas
+        frameloop={part ? 'never' : 'always'}
         shadows="percentage"
         dpr={[1, quality.pixels]}
         camera={{ fov: 26, near: 0.1, far: 900 }}
@@ -228,6 +253,9 @@ function Table() {
         )}
         {begun && !lineUp && (
           <nav aria-label="Tools">
+            <button type="button" onClick={useVisitStore.getState().openFile} data-testid="open-file">
+              Case file
+            </button>
             <button type="button" onClick={() => open({ kind: 'record' })} data-testid="open-record">
               Your record
             </button>
@@ -241,7 +269,7 @@ function Table() {
         )}
       </header>}
 
-      {!begun && !match && <Opening ready={ready} onPlay={play} />}
+      {!begun && !match && <Opening ready={ready} onPlay={goOn} />}
       {match && !travelling && <Match pad={pad} coarse={coarse} onLeave={leave} />}
 
       {begun && place === 'table' && !travelling && !lineUp && shows === 'model' && (
@@ -280,8 +308,11 @@ function Table() {
       )}
       {lineUp && !match && <LineUp id={lineUp} />}
 
-      <p key={notice?.id} className="notice" role="status">
-        {notice?.text}
+      {part === 'changed' && <Changed />}
+      {file && <CaseFile onLook={goOn} onStory={toStory} />}
+
+      <p key={notice?.id} className={match ? 'notice notice-case' : 'notice'} role="status">
+        {part ? '' : notice?.text}
       </p>
       {showsReadout && <Readout />}
     </div>
