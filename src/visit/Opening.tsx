@@ -27,7 +27,7 @@ export function Opening({ ready, onPlay }: { ready: boolean; onPlay: () => void 
       <h1>
         {asked} <span>{rest}</span>
       </h1>
-      <p>It stood on this corner on 1 August 2016. Seven weeks later it was gone. Work out what happened from the photographs, maps and papers.</p>
+      <p>It stood on this corner on 1 August 2016. Seven weeks later it was gone. The model is a reconstruction. The photographs are real.</p>
       <div className="row">
         {earlier ? story : game}
         {earlier ? game : story}

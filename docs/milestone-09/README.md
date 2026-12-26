@@ -30,7 +30,7 @@ These are new and have not been reviewed by the project owner. Each describes wh
 
 | Where | Statement |
 |---|---|
-| Opening | It stood on this corner on 1 August 2016. Seven weeks later it was gone |
+| Opening | It stood on this corner on 1 August 2016. Seven weeks later it was gone. The model is a reconstruction. The photographs are real |
 | The figure | A pale figure stands on the parapet. Its shape cannot be made out well enough to copy |
 | The people | People stand and walk in the street. The records used here do not say who they were |
 | The sign | The yellow sign reads “Welcome to Lagos Island Local Government” |
@@ -45,4 +45,19 @@ These are new and have not been reviewed by the project owner. Each describes wh
 
 ## Verification
 
-543 unit tests pass, as do the type check, the lint and the production build. The browser tests are being run on the final code, and their result is not recorded here yet.
+Run on 26 December 2026 in a cloud container with Playwright's Chromium and **no graphics card**.
+
+| Check | Result |
+|---|---|
+| Type check, lint, production build | Pass. The build still warns that one chunk is over 500 kB |
+| Unit tests | 543 pass |
+| Visitor browser tests | 28 pass, 5 of them new |
+| Developer's version | 53 pass, 1 skipped, 3 fail |
+
+The three failures are `discovery.spec.ts:191` and `time-shift.spec.ts:150` and `:226`, which also failed before Milestone 08 began. See [its verification](../milestone-08/verification.md).
+
+The full run went two suites at a time with a limit of 60 seconds a test, because this container is slow. The opening's text changed after it, and the four tests that touch the opening most were run again and pass.
+
+The new unit test walks from the start to the spot by doing only what the hints say. The browser tests walk most of the way with real key presses, then place the walker near the spot.
+
+**Not verified:** a real phone, a real graphics card, any browser but Chromium, a screen reader, and whether it is fun.
