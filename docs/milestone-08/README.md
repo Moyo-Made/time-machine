@@ -39,7 +39,7 @@ The project owner approved these on 26 December 2026, from a shortened list. The
 | The connection | If the dates are right, the plot was cleared sixty years after that | T-thesis, W-2016 |
 | Looking back | The three sentences to weigh, and the reason given for each | W-2016, T-thesis, C-12 |
 
-The notes on what each record shows and cannot tell are in `src/content/records.ts`. They were written from the Milestone 05 research and **still need the same reading**.
+The notes on what each record shows and cannot tell are in `src/content/records.ts`. They were written from the Milestone 05 research, and the project owner approved them on the same day, from a shortened list.
 
 ## Where more research is needed
 
