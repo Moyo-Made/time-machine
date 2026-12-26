@@ -56,7 +56,7 @@ Run on 26 December 2026 in a cloud container with Playwright's Chromium and **no
 
 The three failures are `discovery.spec.ts:191` and `time-shift.spec.ts:150` and `:226`, which also failed before Milestone 08 began. See [its verification](../milestone-08/verification.md).
 
-The full run went two suites at a time with a limit of 60 seconds a test, because this container is slow. The opening's text changed after it, and the four tests that touch the opening most were run again and pass.
+The full run went two suites at a time with a limit of 60 seconds a test, because this container is slow. At the usual 30 seconds, `visit.spec.ts:21` runs out of time here: it takes 34 to 35 seconds on this branch and 38 to 42 on the code before it. The opening's text changed after it, and the four tests that touch the opening most were run again and pass.
 
 The new unit test walks from the start to the spot by doing only what the hints say. The browser tests walk most of the way with real key presses, then place the walker near the spot.
 
