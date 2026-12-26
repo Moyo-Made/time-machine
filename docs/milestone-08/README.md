@@ -24,9 +24,9 @@ Nothing is scored. The record of a visit, the answers and the note stay in the b
 - **Motion has three uses**: moving between table and street, the edge, and bringing a record forward. With reduced motion asked for, all three are instant.
 - **On a phone the table is the main experience.** The street is there, with a stick, but the story can be finished without it.
 
-## Statements to review before this is shared
+## Statements reviewed by the project owner
 
-These sentences are new in this milestone. Each cites a source already in the registry, except the plan, which is newly registered.
+The project owner approved these on 26 December 2026, from a shortened list. These sentences are new in this milestone. Each cites a source already in the registry, except the plan, which is newly registered.
 
 | Where | Statement | Source |
 |---|---|---|
@@ -39,7 +39,7 @@ These sentences are new in this milestone. Each cites a source already in the re
 | The connection | If the dates are right, the plot was cleared sixty years after that | T-thesis, W-2016 |
 | Looking back | The three sentences to weigh, and the reason given for each | W-2016, T-thesis, C-12 |
 
-The notes on what each record shows and cannot tell are in `src/content/records.ts`. They were written from the Milestone 05 research and need the same reading.
+The notes on what each record shows and cannot tell are in `src/content/records.ts`. They were written from the Milestone 05 research and **still need the same reading**.
 
 ## Where more research is needed
 
