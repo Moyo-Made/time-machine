@@ -29,7 +29,7 @@ Eight milestones are done, and the ninth has begun:
 - **Milestone 07**: atmosphere. The real site's building has a simplified model, built from the photographs and coloured by what each part of it rests on; the props have simple shapes and colours; the site has its own light; a shift is shown by a short veil; and there is sound, all of it generated in code.
 
 - **Milestone 08**: the visitor's version. A guided story in seven steps, a model on a table with an edge that divides two days, records that can be opened, a record of your visit that survives a reload, phones, and a version without 3D.
-- **Milestone 09** (begun): a new opening screen, and the first piece of play. Hold a real photograph, walk to where it was taken, then find what the model leaves out. See [docs/milestone-09/](docs/milestone-09/).
+- **Milestone 09** (begun): a new opening screen, and the first piece of play. Hold a real photograph, walk to where it was taken, then find what the model leaves out. See [docs/milestone-09/](docs/milestone-09/) and [the game plan](docs/GAME-PLAN.md).
 
 There are no characters.
 

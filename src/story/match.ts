@@ -21,7 +21,7 @@ export const MATCH: { readonly picture: SourceId; readonly start: Spawn; readonl
     {
       id: 'figure',
       name: 'The figure on the roofline',
-      note: 'A pale figure stands on the parapet. Its shape cannot be made out well enough to copy, so the model has a plain block there.',
+      note: 'A pale figure stands on the parapet. The model has a plain block there. Two photographs of 17 July 2016 show the figure more closely.',
       at: [[0.582, 0.02, 0.612, 0.09]],
     },
     {
@@ -52,7 +52,7 @@ export const MATCH: { readonly picture: SourceId; readonly start: Spawn; readonl
     {
       id: 'capitals',
       name: 'The carved tops of the columns',
-      note: 'Leaves are carved round the tops of the flat columns. The model has plain blocks, because the shape of each leaf cannot be made out.',
+      note: 'Leaves are carved round the tops of the flat columns. The model has plain blocks. Two photographs of 17 July 2016 show the carving more closely.',
       at: [
         [0.085, 0.135, 0.12, 0.19],
         [0.25, 0.145, 0.285, 0.2],

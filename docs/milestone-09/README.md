@@ -1,5 +1,7 @@
 # Milestone 09: the opening, and the first piece of play
 
+The whole game this belongs to is in [the game plan](../GAME-PLAN.md).
+
 Time Machine becomes a game of evidence. This milestone builds two things and stops, so that they can be played before more is built: a new opening screen, and one photograph match. The story that follows is unchanged, and still has the look of Milestone 08.
 
 ## The play
@@ -26,16 +28,16 @@ There is no timer, no score and no way to lose. Finding one omission is enough t
 
 ## Statements to review
 
-These are new and have not been reviewed by the project owner. Each describes what can be seen in C-12.
+These are new and have not been reviewed by the project owner. Each describes what can be seen in C-12, and in C-10 and C-11 where named.
 
 | Where | Statement |
 |---|---|
 | Opening | It stood on this corner on 1 August 2016. Seven weeks later it was gone. The model is a reconstruction. The photographs are real |
-| The figure | A pale figure stands on the parapet. Its shape cannot be made out well enough to copy |
+| The figure | A pale figure stands on the parapet. Two photographs of 17 July 2016 show it more closely (C-10, C-11) |
 | The people | People stand and walk in the street. The records used here do not say who they were |
 | The sign | The yellow sign reads “Welcome to Lagos Island Local Government” |
 | The wires | Wires cross the left of the front, and a thick coil of cable hangs by the first balcony |
-| The columns | Leaves are carved round the tops of the flat columns. The shape of each leaf cannot be made out |
+| The columns | Leaves are carved round the tops of the flat columns. Two photographs of 17 July 2016 show the carving more closely (C-10, C-11) |
 
 ## To decide after playing it
 
