@@ -19,7 +19,7 @@ import {
 import { SITE_OF, WORLDS } from '../../era/eras'
 import { WorldView } from '../../render/WorldView'
 import type { Building, WorldDefinition } from '../../world/types'
-import { FIRST_DAY, SECOND_DAY } from '../visitStore'
+import { FIRST_DAY, SECOND_DAY, useVisitStore } from '../visitStore'
 import { inside, outside } from './crop'
 import { Day } from './Day'
 import { CUT, EDGE_FROM, EDGE_TO, FIRST_DAY_PLANE, mix, SECOND_DAY_PLANE, smooth, stage } from './stage'
@@ -58,6 +58,7 @@ const BOX = new BoxGeometry(1, 1, 1)
 const SHEET = new PlaneGeometry(1, 1)
 
 const GALLERY = new Color('#14291c')
+const POSTER = new Color('#f8b410')
 const TABLE = new Color('#1e3a25')
 const SKY = new Color('#c4d0db')
 const PAVEMENT = new Color('#8f8b82')
@@ -65,6 +66,10 @@ const TABLE_LEVEL = -3.2
 const STREET_LEVEL = -0.012
 
 const SIGNAL = '#f4c62f'
+/** On the yellow of the opening a yellow edge would not show. */
+const OPENING_EDGE = '#d8281e'
+const PLINTH = '#28492f'
+const OPENING_PLINTH = '#14130f'
 const CUT_FACE = new MeshStandardMaterial({ color: '#d9d3c4', roughness: 1, side: DoubleSide })
 const edgeLine = new MeshBasicMaterial({ color: SIGNAL, toneMapped: false })
 const edgeSheet = new MeshBasicMaterial({
@@ -101,6 +106,9 @@ function DividingEdge() {
 
   useFrame(() => {
     const x = stage.edgeX
+    const colour = useVisitStore.getState().begun ? SIGNAL : OPENING_EDGE
+    edgeLine.color.set(colour)
+    edgeSheet.color.set(colour)
     if (group.current) {
       group.current.visible = x > EDGE_FROM + 0.05 && x < EDGE_TO - 0.05
       group.current.position.x = x
@@ -190,7 +198,7 @@ function setAir(scene: Scene, air: number) {
   const [near, far] = SITE_OF[FIRST_DAY].atmosphere.haze
   const background = scene.background as Color
   const fog = scene.fog as Fog
-  background.lerpColors(GALLERY, SKY, air)
+  background.lerpColors(useVisitStore.getState().begun ? GALLERY : POSTER, SKY, air)
   fog.color.copy(background)
   // At the table, the floor fades out just past the model.
   fog.near = mix(stage.distance + 24, near, air)
@@ -212,7 +220,7 @@ function Surroundings({ shown }: { shown: boolean }) {
   const last = useRef(-1)
 
   const floorMaterial = useMemo(() => new MeshStandardMaterial({ color: TABLE.clone(), roughness: 1 }), [])
-  const plinthMaterial = useMemo(() => new MeshStandardMaterial({ color: '#28492f', roughness: 0.85 }), [])
+  const plinthMaterial = useMemo(() => new MeshStandardMaterial({ color: PLINTH, roughness: 0.85 }), [])
   const slabMaterial = useMemo(() => new MeshStandardMaterial({ color: '#a8a295', roughness: 1 }), [])
 
   useEffect(() => {
@@ -221,12 +229,14 @@ function Surroundings({ shown }: { shown: boolean }) {
   }, [scene, gl])
 
   useFrame(() => {
+    const { begun } = useVisitStore.getState()
     setAir(scene, airAt(stage.down))
+    floorMaterial.color.lerpColors(begun ? TABLE : POSTER, PAVEMENT, airAt(stage.down))
+    plinthMaterial.color.set(begun ? PLINTH : OPENING_PLINTH)
+    if (floor.current) floor.current.visible = begun || stage.down > 0
     if (last.current !== stage.down) {
       last.current = stage.down
       const t = smooth(stage.down)
-      const air = airAt(stage.down)
-      floorMaterial.color.lerpColors(TABLE, PAVEMENT, air)
       if (floor.current) floor.current.position.y = mix(TABLE_LEVEL, STREET_LEVEL, t)
       if (beyond.current) {
         beyond.current.visible = stage.down > 0.45

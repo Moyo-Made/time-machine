@@ -1,11 +1,12 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Euler, MathUtils, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three'
-import { pictureOf } from '../../content/pictures'
+import { pictureOf, type Picture } from '../../content/pictures'
 import { DEFAULT_PLAYER_CONFIG as config } from '../../player/movement'
 import type { PlayerHandle } from '../../player/PlayerController'
 import { findPoi } from '../../discovery/catalogue'
 import { useGameStore } from '../../state/gameStore'
+import { MATCH } from '../../story/match'
 import type { TableView } from '../../story/types'
 import { FIRST_DAY, stepAt, STORY, useVisitStore } from '../visitStore'
 import { edgeAt, EDGE_FROM, EDGE_TO, lineUpFrame, mix, setEdgeX, smooth, stage } from './stage'
@@ -27,9 +28,16 @@ interface CameraRigProps {
   reducedMotion: boolean
 }
 
-function setLens(camera: PerspectiveCamera, fov: number) {
+function setLens(camera: PerspectiveCamera, fov: number, near = 0.1) {
+  camera.near = near
   camera.fov = fov
   camera.updateProjectionMatrix()
+}
+
+/** A photograph is shown in a frame smaller than the window, so the window sees wider than it. */
+function fovRound({ frame, stood }: Picture, size: { width: number; height: number }) {
+  const framed = lineUpFrame(size.width, size.height, frame.width / frame.height)
+  return MathUtils.radToDeg(2 * Math.atan((Math.tan(radians((stood?.fov ?? STREET_FOV) / 2)) * size.height) / framed.height))
 }
 
 function viewWanted(): TableView {
@@ -51,7 +59,6 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
   const size = useThree((three) => three.size)
   const camera = useThree((three) => three.camera) as PerspectiveCamera
   const now = useRef<{ azimuth: number; elevation: number; zoom: number; target: Vector3 } | null>(null)
-  const lined = useRef(0)
   const shot = useRef<ReturnType<typeof pictureOf>>(undefined)
   const lastStep = useRef('')
 
@@ -97,17 +104,23 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
 
     if (visit.lineUp) shot.current = pictureOf(visit.lineUp)
     const liningUp = visit.lineUp && shot.current?.stood ? 1 : 0
-    lined.current += MathUtils.clamp(liningUp - lined.current, -reach * 1.4, reach * 1.4)
+    stage.lined += MathUtils.clamp(liningUp - stage.lined, -reach * 1.4, reach * 1.4)
 
-    if (stage.down === 1 && lined.current === 0) {
+    // While a photograph is held up, the street is seen at its height and through its lens.
+    const held = visit.match ? pictureOf(MATCH.picture) : undefined
+    const eyeHeight = held?.stood?.at[1] ?? config.eyeHeight
+    const streetFov = held ? fovRound(held, size) : STREET_FOV
+
+    if (stage.down === 1 && stage.lined === 0) {
+      camera.position.setY(eyeHeight)
       if (camera.view?.enabled) camera.clearViewOffset()
-      if (camera.fov !== STREET_FOV) setLens(camera, STREET_FOV)
+      if (camera.fov !== streetFov) setLens(camera, streetFov)
       return
     }
 
     // Where the table camera stands: far enough back to fit the model in the part of the window left to it.
     const wide = Math.max(size.width - stage.inset.left, 1) / size.width
-    const tall = Math.max(size.height - stage.inset.bottom, 1) / size.height
+    const tall = Math.max(size.height - stage.inset.top - stage.inset.bottom, 1) / size.height
     const half = Math.tan(radians(TABLE_FOV / 2))
     const distance = view.zoom * Math.max(HALF_WIDTH / (half * camera.aspect * wide), HALF_HEIGHT / (half * tall))
     stage.distance = distance
@@ -127,21 +140,17 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
 
     const walker = player.current?.getState()
     if (walker && down > 0) {
-      position.lerp(streetPosition.set(walker.x, config.eyeHeight, walker.z), down)
+      position.lerp(streetPosition.set(walker.x, eyeHeight, walker.z), down)
       turn.slerp(streetTurn.setFromEuler(euler.set(walker.pitch, walker.yaw, 0, 'YXZ')), down)
-      fov = mix(TABLE_FOV, STREET_FOV, down)
+      fov = mix(TABLE_FOV, streetFov, down)
     }
 
     const stood = shot.current?.stood
-    const share = smooth(lined.current)
+    const share = smooth(stage.lined)
     if (stood && share > 0) {
-      const { frame } = shot.current!
       position.lerp(photoPosition.set(...stood.at), share)
       turn.slerp(photoTurn.setFromEuler(euler.set(radians(stood.pitch), radians(stood.yaw), radians(stood.roll), 'YXZ')), share)
-      // The photograph is shown in a frame smaller than the window, so the window sees wider than it.
-      const framed = lineUpFrame(size.width, size.height, frame.width / frame.height)
-      const full = 2 * Math.atan((Math.tan(radians(stood.fov / 2)) * size.height) / framed.height)
-      fov = mix(fov, MathUtils.radToDeg(full), share)
+      fov = mix(fov, fovRound(shot.current!, size), share)
     }
 
     camera.position.copy(position)
@@ -149,10 +158,11 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
     // Stand the model clear of the reading column.
     const aside = (1 - down) * (1 - share)
     const dx = (-stage.inset.left / 2) * aside
-    const dy = (stage.inset.bottom / 2) * aside
+    const dy = ((stage.inset.bottom - stage.inset.top) / 2) * aside
     if (Math.abs(dx) + Math.abs(dy) > 0.5) camera.setViewOffset(size.width, size.height, dx, dy, size.width, size.height)
     else if (camera.view?.enabled) camera.clearViewOffset()
-    setLens(camera, fov)
+    // Nothing is near the table's camera, and a far model needs the depth to tell a road from its ground.
+    setLens(camera, fov, down + share === 0 ? 1 : 0.1)
   })
 
   return null

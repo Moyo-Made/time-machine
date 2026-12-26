@@ -40,10 +40,10 @@ test('remembers a visit across a reload, and forgets it when asked', async ({ pa
 
   await page.getByTestId('clear').click()
   await page.getByTestId('clear-confirm').click()
-  await expect(page.getByTestId('begin')).toHaveText('Begin')
+  await expect(page.getByTestId('begin')).toHaveText('Go straight to the story')
   await page.reload()
   await ready(page)
-  await expect(page.getByTestId('begin')).toHaveText('Begin')
+  await expect(page.getByTestId('begin')).toHaveText('Go straight to the story')
 })
 
 test('moves the edge between the two days by slider, key and handle', async ({ page }) => {

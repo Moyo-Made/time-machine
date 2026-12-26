@@ -16,12 +16,14 @@ export const edgeAt = (share: number) => EDGE_FROM + (EDGE_TO - EDGE_FROM) * sha
 export const stage = {
   /** 0 at the table, 1 on the street. */
   down: 0,
+  /** 0 on its own feet, 1 where a photographer stood. */
+  lined: 0,
   /** From the camera to what it looks at, at the table. */
   distance: 100,
   /** The dividing edge, in metres along x. The first day is to its left. */
   edgeX: EDGE_TO,
-  /** What the reading column covers, in pixels, so the model can stand clear of it. */
-  inset: { left: 0, bottom: 0 },
+  /** What words cover, in pixels, so the model can stand clear of it. */
+  inset: { left: 0, top: 0, bottom: 0 },
   /** The visitor's own turn and zoom, on top of the view the story asks for. */
   orbit: { azimuth: 0, elevation: 0, zoom: 1 },
   /** Set to have the shadows drawn again on the next frame. They are otherwise left alone. */

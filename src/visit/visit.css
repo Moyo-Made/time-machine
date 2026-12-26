@@ -480,37 +480,6 @@
   text-underline-offset: 0.25em;
 }
 
-/* The opening ------------------------------------------------------------ */
-
-.opening {
-  position: absolute;
-  z-index: 3;
-  left: 28px;
-  bottom: clamp(24px, 7vh, 72px);
-  display: grid;
-  gap: 18px;
-  width: min(34rem, calc(100vw - 56px));
-}
-
-.opening h1 {
-  font-size: clamp(2.5rem, 1.6rem + 3vw, 4.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-}
-
-.opening > p:not(.small) {
-  max-width: 30rem;
-  font-size: 1.125rem;
-}
-
-.unbegun::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(76deg, var(--deep) 14%, rgb(20 41 28 / 0.82) 34%, transparent 58%);
-  pointer-events: none;
-}
-
 .waiting {
   position: absolute;
   z-index: 3;
@@ -1038,21 +1007,6 @@
     display: none;
   }
 
-  .opening {
-    bottom: 24px;
-    left: 20px;
-    width: calc(100vw - 40px);
-    gap: 14px;
-  }
-
-  .opening h1 {
-    font-size: clamp(2rem, 10vw, 3.25rem);
-  }
-
-  .unbegun::after {
-    background: linear-gradient(0deg, var(--deep) 44%, transparent 72%);
-  }
-
   .legend {
     top: 56px;
     right: 16px;
@@ -1134,14 +1088,6 @@
   .marker > span,
   .wordmark span {
     display: none;
-  }
-
-  .opening h1 {
-    font-size: 2rem;
-  }
-
-  .unbegun::after {
-    background: linear-gradient(76deg, var(--deep) 14%, rgb(20 41 28 / 0.82) 40%, transparent 66%);
   }
 }
 

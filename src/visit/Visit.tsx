@@ -11,11 +11,14 @@ import { preloadModels } from '../render/models'
 import { PerfProbe } from '../render/PerfProbe'
 import { PoiMarkers } from '../render/PoiMarkers'
 import { useGameStore, type PerfSample } from '../state/gameStore'
+import { MATCH } from '../story/match'
 import { canDraw3D, firstQuality, QUALITY, SLOW_SAMPLES, TOO_SLOW_MS, useCoarsePointer, useReducedMotion } from './device'
 import { EdgeControl } from './EdgeControl'
 import { EvidenceKey, HelpSheet } from './HelpSheet'
 import { LineUp } from './LineUp'
 import { Markers } from './Markers'
+import { Match } from './Match'
+import { Opening } from './Opening'
 import { PoiSheet } from './PoiSheet'
 import { Reading } from './Reading'
 import { RecordSheet } from './RecordSheet'
@@ -30,8 +33,9 @@ import { stage } from './stage/stage'
 import { StepView } from './StepView'
 import { Street } from './Street'
 import { useVisitKeys } from './useVisitKeys'
-import { FIRST_DAY, hasSavedVisit, rememberVisit, stepAt, STORY, useVisitStore } from './visitStore'
+import { FIRST_DAY, rememberVisit, stepAt, STORY, useVisitStore } from './visitStore'
 import './visit.css'
+import './danfo.css'
 
 preloadModels('ilojo-bar')
 useGameStore.setState({ era: FIRST_DAY })
@@ -82,6 +86,7 @@ function Table() {
   const sheet = useVisitStore((state) => state.sheet)
   const under = useVisitStore((state) => state.under)
   const lineUp = useVisitStore((state) => state.lineUp)
+  const match = useVisitStore((state) => state.match)
   const era = useGameStore((state) => state.era)
   const engaged = useGameStore((state) => state.engaged)
   const journal = useGameStore((state) => state.journal)
@@ -105,20 +110,41 @@ function Table() {
 
   const step = stepAt(stepIndex)
   const shows = begun ? step.shows : 'model'
-  const reading = !lineUp && begun && (place === 'table' || sheet !== null)
+  const reading = !lineUp && !match && begun && (place === 'table' || sheet !== null)
 
   // The model stands clear of whatever the column covers.
   useLayoutEffect(() => {
     const element = column.current
     if (!element) {
-      const wide = window.innerWidth > Math.max(820, window.innerHeight)
-      stage.inset = begun ? { left: 0, bottom: 0 } : wide ? { left: window.innerWidth * 0.36, bottom: 0 } : { left: 0, bottom: window.innerHeight * 0.52 }
-      return
+      const title = document.querySelector('.opening h1')
+      const text = document.querySelector('.opening h1 + p')
+      const place = () => {
+        const [width, height] = [window.innerWidth, window.innerHeight]
+        const wide = width > Math.max(820, height)
+        stage.inset = begun
+          ? { left: 0, top: 0, bottom: 0 }
+          : wide
+            ? { left: width * (height < 480 ? 0.54 : 0.42), top: 0, bottom: 0 }
+            : {
+                left: 0,
+                top: title?.getBoundingClientRect().bottom ?? 0,
+                bottom: height - (text?.getBoundingClientRect().top ?? height) + height * 0.11,
+              }
+      }
+      place()
+      // The lettering changes size when its typeface arrives.
+      const watcher = new ResizeObserver(place)
+      if (title) watcher.observe(title)
+      window.addEventListener('resize', place)
+      return () => {
+        watcher.disconnect()
+        window.removeEventListener('resize', place)
+      }
     }
     const measure = () => {
       const box = element.getBoundingClientRect()
       const besides = box.width < window.innerWidth * 0.7
-      stage.inset = besides ? { left: box.right, bottom: 0 } : { left: 0, bottom: window.innerHeight - box.top }
+      stage.inset = besides ? { left: box.right, top: 0, bottom: 0 } : { left: 0, top: 0, bottom: window.innerHeight - box.top }
     }
     measure()
     const watcher = new ResizeObserver(measure)
@@ -141,11 +167,21 @@ function Table() {
     if (begun) column.current?.focus({ preventScroll: true })
   }, [readingKey, begun])
 
+  const play = useCallback(() => {
+    const { x, z, yaw } = MATCH.start
+    player.current?.teleport(x, z, yaw)
+    useVisitStore.getState().startMatch()
+  }, [])
+  const leave = useCallback(() => {
+    player.current?.teleport(spawn.x, spawn.z, spawn.yaw)
+    useVisitStore.getState().leaveMatch()
+  }, [])
+
   const onReady = useCallback(() => setReady(true), [])
   if (lost) return <Reading reason="The 3D model stopped working on this device, so here is the whole story as a page." />
 
   return (
-    <div className={`visit at-${place}${begun ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
+    <div className={`visit at-${place}${begun || match ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
       <Canvas
         shadows="percentage"
         dpr={[1, quality.pixels]}
@@ -171,17 +207,17 @@ function Table() {
         <Model shown={shows === 'model'} byBasis={byBasis} shadowSize={quality.shadows} onReady={onReady} />
         <Atlas shown={shows === 'atlas'} />
         <Plan shown={shows === 'plan'} />
-        {walking && <PoiMarkers era={era} journal={journal} player={player} eyeHeight={config.eyeHeight} />}
+        {walking && !match && <PoiMarkers era={era} journal={journal} player={player} eyeHeight={config.eyeHeight} />}
         <FocusProbe player={player} eyeHeight={config.eyeHeight} />
         <Hands pad={pad} />
         <PinKeeper />
         <PerfProbe onSample={onSample} />
       </Canvas>
 
-      <div key={shows} className="lift" aria-hidden />
+      <div key={`${begun}${shows}`} className="lift" aria-hidden />
       {!ready && <p className="waiting">Setting the table…</p>}
 
-      <header className="bar">
+      {begun && !match && <header className="bar">
         <p className="wordmark">
           Time Machine <span>{STORY.place}</span>
         </p>
@@ -203,9 +239,10 @@ function Table() {
             </button>
           </nav>
         )}
-      </header>
+      </header>}
 
-      {!begun && <Opening ready={ready} />}
+      {!begun && !match && <Opening ready={ready} onPlay={play} />}
+      {match && !travelling && <Match pad={pad} coarse={coarse} onLeave={leave} />}
 
       {begun && place === 'table' && !travelling && !lineUp && shows === 'model' && (
         <>
@@ -218,7 +255,7 @@ function Table() {
           <EvidenceKey />
         </aside>
       )}
-      {walking && <Street player={player} pad={pad} coarse={coarse} />}
+      {walking && !match && <Street player={player} pad={pad} coarse={coarse} />}
 
       {reading && <div className="panel" aria-hidden />}
       {reading && (
@@ -241,47 +278,13 @@ function Table() {
           )}
         </main>
       )}
-      {lineUp && <LineUp id={lineUp} />}
+      {lineUp && !match && <LineUp id={lineUp} />}
 
       <p key={notice?.id} className="notice" role="status">
         {notice?.text}
       </p>
       {showsReadout && <Readout />}
     </div>
-  )
-}
-
-function Opening({ ready }: { ready: boolean }) {
-  const { begin, startOver } = useVisitStore.getState()
-  const [earlier] = useState(hasSavedVisit)
-  return (
-    <main className="opening" data-testid="opening">
-      <h1>{STORY.question}</h1>
-      <p>{STORY.promise}</p>
-      <div className="row">
-        <button type="button" className="press" onClick={begin} disabled={!ready} data-testid="begin">
-          {earlier ? 'Go on where you left off' : 'Begin'}
-        </button>
-        {earlier && (
-          <button
-            type="button"
-            className="quiet"
-            disabled={!ready}
-            onClick={() => {
-              startOver()
-              begin()
-            }}
-            data-testid="start-over"
-          >
-            Start again
-          </button>
-        )}
-        <a className="quiet" href="?read">
-          Read it without 3D
-        </a>
-      </div>
-      <p className="small">About {STORY.minutes} minutes. The model is a reconstruction, not a photograph.</p>
-    </main>
   )
 }
 

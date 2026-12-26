@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { pictureOf } from '../content/pictures'
-import { edgeAt } from './stage/stage'
+import { MATCH } from '../story/match'
+import { edgeAt, stage } from './stage/stage'
 import type { SourceId } from '../content/sources'
 import { findPoi } from '../discovery/catalogue'
 import { EMPTY_JOURNAL, inspect } from '../discovery/journal'
@@ -40,6 +41,8 @@ interface VisitState {
   sheet: Sheet | null
   /** What was open before a source was opened from it, so that closing goes back. */
   under: Sheet | null
+  /** Looking for where the photograph was taken from, then for what the model leaves out of it. */
+  match: 'seeking' | 'found' | null
   /** The photograph the camera is lined up with, if any. */
   lineUp: SourceId | null
   answers: Readonly<Record<string, Verdict>>
@@ -47,6 +50,9 @@ interface VisitState {
   /** True while the mouse is captured, on the street. */
   mouseHeld: boolean
   begin: () => void
+  startMatch: () => void
+  settleMatch: () => void
+  leaveMatch: () => void
   goTo: (step: number) => void
   goDown: () => void
   goUp: () => void
@@ -73,6 +79,7 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
   edge: STORY.opening.edge,
   sheet: null,
   under: null,
+  match: null,
   lineUp: null,
   answers: saved.answers,
   note: saved.note,
@@ -82,6 +89,23 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
     // The click that begins is also what lets the browser play sound.
     useGameStore.setState({ listening: true })
     set((state) => ({ begun: true, edge: STORY.steps[state.step]!.edge }))
+  },
+  startMatch: () => {
+    // The photograph shows the building standing.
+    useGameStore.setState({ listening: true, evidenceView: false })
+    useGameStore.getState().setEra(FIRST_DAY)
+    set({ match: 'seeking', place: 'street', travelling: true, sheet: null, under: null, lineUp: null })
+  },
+  settleMatch: () => {
+    if (get().match === 'seeking') set({ match: 'found', lineUp: MATCH.picture })
+  },
+  leaveMatch: () => {
+    if (!get().match) return
+    // The table is a different picture altogether, so it is cut to and not travelled to.
+    stage.down = 0
+    stage.lined = 0
+    set({ match: null, place: 'table', travelling: false, lineUp: null })
+    get().begin()
   },
   goTo: (step) => {
     const next = STORY.steps[step]
@@ -136,6 +160,7 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
       edge: STORY.opening.edge,
       sheet: null,
       under: null,
+      match: null,
       lineUp: null,
       answers: {},
       note: '',

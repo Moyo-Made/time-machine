@@ -43,7 +43,10 @@ export const BLOCK_BACK = -FRONT_BLOCK_DEPTH
 export const PLOT_BACK = -PLOT_DEPTH
 
 /** How far the player can go. Nothing beyond it is reconstructed. */
-export const BOUNDS: Rect = { minX: -17, maxX: 16, minZ: -30, maxZ: 21 }
+export const BOUNDS: Rect = { minX: -17, maxX: 16, minZ: -30, maxZ: 34 }
+
+/** How far from the front the road is drawn. Past it the ground is plain, and is there to stand on. */
+const ROAD_EDGE = 21
 
 /** Across the road from the front, looking at the building. */
 export const SPAWN: Spawn = { x: 0.5, z: 18, yaw: 0 }
@@ -122,7 +125,7 @@ export const streets: Surface[] = [
   surface(
     'road-in-front',
     'road',
-    [BOUNDS.minX, BOUNDS.maxX, 7.5, BOUNDS.maxZ],
+    [BOUNDS.minX, BOUNDS.maxX, 7.5, ROAD_EDGE],
     0.02,
     estimated(
       'A surfaced road runs in front of the building in both photographs of 1 August 2016. Assumed the same on both days shown. Its width and its distance from the front are estimates.',

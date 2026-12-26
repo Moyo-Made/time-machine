@@ -14,6 +14,9 @@ import { useVisitStore } from './visitStore'
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== 'radio')
 
+/** Does what the button on screen does, for a hand whose mouse is captured. */
+const press = (id: string) => document.getElementById(id)?.click()
+
 /** Keys that keep working while held. */
 const HELD: Record<string, () => void> = {
   ArrowLeft: () => turnTable(-4, 0),
@@ -34,11 +37,20 @@ export function useVisitKeys(player: RefObject<PlayerHandle | null>) {
       const game = useGameStore.getState()
 
       if (event.code === 'Escape' && !event.repeat) {
+        if (visit.match) return
         if (visit.lineUp) visit.setLineUp(null)
         else if (visit.sheet) visit.close()
         return
       }
-      if (typing(event.target) || !visit.begun) return
+      if (typing(event.target)) return
+      if (visit.match) {
+        // A button that has the focus answers to Enter by itself.
+        if (event.repeat || event.target instanceof HTMLButtonElement) return
+        if (event.code === 'Enter') press('match-here')
+        if (event.code === 'KeyF') press('match-fade')
+        return
+      }
+      if (!visit.begun) return
 
       const turning = HELD[event.code]
       if (turning && visit.place === 'table' && event.target === document.body) {

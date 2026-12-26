@@ -10,7 +10,7 @@ import { useVisitStore } from './visitStore'
 const REACH = 46
 
 /** The left thumb's stick. Its position goes straight to the pad: nothing here re-renders while walking. */
-function Stick({ pad }: { pad: PlayerPad }) {
+export function Stick({ pad }: { pad: PlayerPad }) {
   const knob = useRef<HTMLElement>(null)
 
   const move = (event: PointerEvent<HTMLElement>) => {
