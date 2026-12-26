@@ -20,7 +20,7 @@ There is no timer, no score and no way to lose. Finding one omission is enough t
 
 - The street is seen at the photograph's lens and camera height, scaled to the size it is shown at, so the street carries on past its edges.
 - The photographer's camera was tilted 3.8°. A walker's view cannot tilt, so the print is held at that angle until the match is made.
-- The spot is an estimate, so anywhere within 1.5 m counts, facing within 3°. The words never give a percentage, which would claim more than is known.
+- The spot is an estimate, so anywhere within 1.5 m counts, facing within 1.2°. The words never give a percentage, which would claim more than is known.
 - The photographers stood further back than a walker could go. The walkable ground now reaches 34 m from the front instead of 21 m. The road is drawn no further than before, and what is past it is plain.
 - `src/story/match.ts` holds the content, `src/visit/matching.ts` the judging, and `src/visit/Match.tsx` the screen.
 

@@ -10,7 +10,7 @@ async function play(page: Page) {
 }
 
 /** Stands just off the spot, looking level. */
-const arrive = (page: Page) => page.evaluate(() => window.__TM__!.player!.teleport(-1.2, 29, -0.03))
+const arrive = (page: Page) => page.evaluate(() => window.__TM__!.player!.teleport(-1.2, 29, -0.04))
 
 /** Pulls the scene down until the view is high enough. */
 async function lookUp(page: Page) {
@@ -18,7 +18,7 @@ async function lookUp(page: Page) {
   const [x, y] = [width * 0.6, height * 0.5]
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x, y + 25, { steps: 4 })
+  await page.mouse.move(x, y + 15, { steps: 3 })
   await page.mouse.up()
 }
 

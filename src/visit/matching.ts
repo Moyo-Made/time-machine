@@ -7,7 +7,7 @@ const DEGREES = 180 / Math.PI
 const NEAR_ENOUGH = 1.5
 const CLOSE = 6
 /** Degrees. */
-const AIMED = 3
+const AIMED = 1.2
 const FACING_AWAY = 28
 
 export interface Judgement {
