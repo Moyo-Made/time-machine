@@ -40,8 +40,11 @@ function fovRound({ frame, stood }: Picture, size: { width: number; height: numb
   return MathUtils.radToDeg(2 * Math.atan((Math.tan(radians((stood?.fov ?? STREET_FOV) / 2)) * size.height) / framed.height))
 }
 
+const WEEKS_VIEW: TableView = { azimuth: -26, elevation: 28, zoom: 0.68, target: [0, 1, -1] }
+
 function viewWanted(): TableView {
-  const { begun, step, sheet } = useVisitStore.getState()
+  const { begun, step, sheet, part } = useVisitStore.getState()
+  if (part === 'weeks') return WEEKS_VIEW
   const view = begun ? stepAt(step).view : STORY.opening.view
   if (sheet?.kind !== 'poi') return view
   const target = findPoi(sheet.id)?.poi.target
@@ -87,7 +90,7 @@ export function CameraRig({ player, reducedMotion }: CameraRigProps) {
     if (visit.travelling && stage.down === goal) visit.arrived()
 
     // A new step forgets how the visitor had turned the table for the last one.
-    const key = `${visit.begun}${visit.step}`
+    const key = `${visit.begun}${visit.step}${visit.part}`
     if (lastStep.current !== key) {
       lastStep.current = key
       stage.orbit.azimuth = stage.orbit.elevation = 0

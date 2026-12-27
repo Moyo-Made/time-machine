@@ -69,6 +69,7 @@ export const formatVisit = (visit: SavedVisit) =>
     note: visit.note,
     clues: visit.clues,
     placed: visit.placed,
+    marks: visit.marks,
     filled: visit.filled,
     closed: visit.closed,
   })

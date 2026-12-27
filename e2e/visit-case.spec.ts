@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ready, setUpVisit } from './visit'
+import { goToStep, onStreet, ready, setUpVisit } from './visit'
 
 const KEY = 'time-machine.visit.ilojo-bar'
 const sorting = { figure: 'same', umbrellas: 'changed', tape: 'hidden', pane: 'same', door: 'hidden', banners: 'same' }
@@ -34,7 +34,7 @@ test.describe('the case on a desktop', () => {
 
     await page.getByTestId('open-file').click()
     await expect(page.getByTestId('clue-stood')).toBeVisible()
-    await expect(page.getByTestId('page')).toHaveCount(0)
+    await expect(page.getByTestId('page-first')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('file')).toHaveCount(0)
     await expect(page.getByTestId('open-file')).toBeFocused()
@@ -61,13 +61,15 @@ test.describe('the case on a desktop', () => {
     await expect(page.getByTestId('page-reply')).toContainText('does not hold up yet')
     await write(page, { 'says-tape': 'unknown' })
     await page.getByTestId('check-page').click()
-    await expect(page.getByTestId('stamp')).toBeVisible()
+    await expect(page.getByTestId('stamp-first')).toBeVisible()
 
     await page.reload()
     await ready(page)
-    await expect(page.getByTestId('play')).toHaveText('Open the case file')
+    await expect(page.getByTestId('play')).toHaveText('Go on with the case')
     await page.getByTestId('play').click()
-    await expect(page.getByTestId('stamp')).toBeVisible()
+    await expect(page.getByTestId('age')).toBeVisible()
+    await page.getByTestId('open-file').click()
+    await expect(page.getByTestId('stamp-first')).toBeVisible()
     await page.getByTestId('file-story').click()
     await expect(page.getByTestId('step-country')).toBeVisible()
     await page.keyboard.press('c')
@@ -85,6 +87,110 @@ test.describe('the case on a desktop', () => {
     await page.getByTestId('where').click()
     await expect(page.getByTestId('look-C-11').locator('i')).toBeVisible()
     await expect(page.getByTestId('look-C-12').locator('i')).toBeVisible()
+  })
+})
+
+const first = {
+  clues: ['stood', 'figure', 'umbrellas', 'tape', 'pane', 'door', 'banners'],
+  filled: { standing: 'stood', 'standing.why': 'stood', market: 'came', 'market.why': 'umbrellas', tape: 'unknown', 'tape.why': 'tape' },
+  closed: ['first'],
+}
+const second = {
+  clues: [...first.clues, 'interview', 'book', 'unsaid', 'deeds'],
+  filled: { ...first.filled, made: 'between', 'made.why': 'deeds', rests: 'nothing', 'rests.why': 'book', joining: 'unknown', 'joining.why': 'deeds' },
+  closed: ['first', 'second'],
+}
+const mark = (page: Page, id: string, answer: string) => page.getByTestId(`mark-${id}-${answer}`).click()
+
+async function follow(page: Page, trail: string) {
+  const more = page.getByTestId(`follow-${trail}`)
+  while (await more.isVisible()) await more.click()
+}
+
+test.describe('how old it was, and the seven weeks', () => {
+  test.describe.configure({ timeout: 90_000 })
+  setUpVisit()
+
+  test('follows three dates to their ends, and narrows the age from the papers', async ({ page }) => {
+    await comeBack(page, first)
+    await expect(page.getByTestId('mark-d1846-word')).toHaveCount(0)
+    for (const trail of ['d1846', 'd1855', 'd1880']) await follow(page, trail)
+    await mark(page, 'd1846', 'word')
+    await mark(page, 'd1855', 'papers')
+    await mark(page, 'd1880', 'nothing')
+    await page.getByTestId('check-trails').click()
+    await expect(page.getByTestId('trails-reply')).toContainText('Not all of these hold up')
+    await mark(page, 'd1855', 'nothing')
+    await page.getByTestId('check-trails').click()
+
+    for (const paper of ['p1890', 'p1895', 'p1897']) await mark(page, paper, 'apart')
+    await mark(page, 'p1903', 'one')
+    await mark(page, 'p1914', 'one')
+    await expect(page.getByTestId('band')).toHaveText('1897 to 1903')
+    await page.getByTestId('check-papers').click()
+    await expect(page.getByTestId('papers-reply')).toContainText('Owning all the ground is one thing')
+    await mark(page, 'p1903', 'apart')
+    await expect(page.getByTestId('band')).toHaveText('1903 to 1914')
+    await page.getByTestId('check-papers').click()
+    await page.getByTestId('write-up').click()
+
+    await expect(page.getByTestId('page-second')).toBeInViewport()
+    await page.getByTestId('clue-book').getByRole('button').click()
+    await expect(page.getByTestId('evidence-T-thesis')).toContainText('in copyright')
+    await write(page, { 'says-made': 'between', 'why-made': 'deeds', 'says-rests': 'nothing', 'why-rests': 'book', 'says-joining': 'unknown', 'why-joining': 'deeds' })
+    await page.getByTestId('check-page').click()
+    await expect(page.getByTestId('stamp-second')).toBeVisible()
+    await expect(page.getByTestId('file-look')).toHaveText('Seven weeks')
+  })
+
+  test('finds what is on the model on both days, and says what the records prove', async ({ page }) => {
+    await comeBack(page, second)
+    await expect(page.getByTestId('weeks')).toBeVisible()
+    await expect(page.getByTestId('find-rubble')).toHaveCount(0)
+    await page.getByTestId('find-front').click()
+    await mark(page, 'q-stood', 'shown')
+    await page.getByTestId('weeks').getByRole('heading', { name: 'Seven weeks' }).focus()
+    await page.keyboard.press('t')
+    await expect(page.getByTestId('find-front')).toHaveCount(0)
+    await page.getByTestId('find-rubble').click()
+    await mark(page, 'q-gone', 'shown')
+    await mark(page, 'q-day', 'shown')
+    await page.getByTestId('show-one').click()
+    await mark(page, 'q-fence', 'told')
+    await expect(page.getByTestId('check-weeks')).toBeDisabled()
+    await page.getByTestId('find-signboard').click()
+    await mark(page, 'q-who', 'unknown')
+    await page.getByTestId('check-weeks').click()
+    await expect(page.getByTestId('weeks-reply')).toContainText('11 September')
+    await page.getByTestId('find-rubble').click()
+    await mark(page, 'q-day', 'told')
+    await page.getByTestId('check-weeks').click()
+    await expect(page.getByTestId('weeks-done')).toBeVisible()
+
+    await page.getByTestId('write-up').click()
+    await write(page, { 'says-down': 'came', 'why-down': 'gone', 'says-date': 'told', 'why-date': 'day', 'says-who': 'unknown', 'why-who': 'board' })
+    await page.getByTestId('check-page').click()
+    await expect(page.getByTestId('stamp-third')).toBeVisible()
+    await page.getByTestId('file-story').click()
+    await expect(page.getByTestId('step-country')).toBeVisible()
+
+    await page.reload()
+    await ready(page)
+    await expect(page.getByTestId('play')).toHaveText('Open the case file')
+  })
+
+  test('can be played from the street, and left for the story', async ({ page }) => {
+    await comeBack(page, second)
+    await page.getByTestId('weeks-leave').click()
+    await goToStep(page, 'world')
+    await page.getByTestId('go-down').click()
+    await onStreet(page)
+    await page.keyboard.press('c')
+    await page.getByTestId('file-look').click()
+    await expect(page.getByTestId('find-front')).toBeVisible()
+    await page.getByTestId('weeks-leave').click()
+    await expect(page.getByTestId('step-world')).toBeVisible()
+    await expect(page.getByTestId('marker-front')).toBeVisible()
   })
 })
 
@@ -111,5 +217,23 @@ test.describe('the case on a phone', () => {
     await page.getByRole('button', { name: 'Skip to the story' }).tap()
     const help = (await page.getByTestId('open-help').boundingBox())!
     expect(help.x + help.width).toBeLessThanOrEqual(390)
+  })
+
+  test('keeps the model painted behind the words of the seven weeks', async ({ page }) => {
+    await comeBack(page, second)
+    await page.getByTestId('find-front').tap()
+    await expect(page.getByTestId('card-front')).toBeVisible()
+    await page.waitForTimeout(1500)
+    const top = { x: 0, y: 60, width: 390, height: 200 }
+    const painted = await page.screenshot({ clip: top })
+    await page.locator('canvas').evaluate((canvas) => (canvas.style.visibility = 'hidden'))
+    const bare = await page.screenshot({ clip: top })
+    expect(painted.length).toBeGreaterThan(bare.length * 2)
+
+    await page.getByTestId('show-one').tap()
+    const found = (await page.getByTestId('find-rubble').boundingBox())!
+    expect(found.width).toBeGreaterThanOrEqual(44)
+    const column = page.getByTestId('weeks')
+    expect(await column.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
   })
 })

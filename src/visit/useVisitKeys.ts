@@ -42,7 +42,15 @@ export function useVisitKeys(player: RefObject<PlayerHandle | null>) {
         visit.openFile()
         return
       }
-      if (visit.part) return
+      if (visit.part) {
+        // The model is in use, and its own controls answer to these keys themselves.
+        if (visit.part !== 'weeks' || !(event.target === document.body || event.target instanceof HTMLHeadingElement)) return
+        const turns = HELD[event.code]
+        if (turns) event.preventDefault()
+        turns?.()
+        if (event.code === 'KeyT' && !event.repeat) visit.setEdge(visit.edge > 0.5 ? 0 : 1)
+        return
+      }
 
       if (event.code === 'Escape' && !event.repeat) {
         if (visit.match) return

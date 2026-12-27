@@ -17,6 +17,7 @@ const ON_THE_STREET = [
   ['Go back to the table', 'B'],
 ]
 const ANYWHERE = [
+  ['Case file', 'C'],
   ['Your record', 'J'],
   ['What the model rests on', 'V'],
   ['Sound', 'M, and [ or ] for the volume'],

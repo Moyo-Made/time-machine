@@ -14,7 +14,8 @@ import { useGameStore, type PerfSample } from '../state/gameStore'
 import { STOOD } from '../story/case'
 import { MATCH } from '../story/match'
 import { CaseFile } from './CaseFile'
-import { sorted } from './casework'
+import { Age } from './Age'
+import { nextPart, openPage } from './casework'
 import { Changed } from './Changed'
 import { canDraw3D, firstQuality, QUALITY, SLOW_SAMPLES, TOO_SLOW_MS, useCoarsePointer, useReducedMotion } from './device'
 import { EdgeControl } from './EdgeControl'
@@ -37,6 +38,7 @@ import { stage } from './stage/stage'
 import { StepView } from './StepView'
 import { Street } from './Street'
 import { useVisitKeys } from './useVisitKeys'
+import { Weeks } from './Weeks'
 import { FIRST_DAY, rememberVisit, stepAt, STORY, useVisitStore } from './visitStore'
 import './visit.css'
 import './danfo.css'
@@ -108,7 +110,7 @@ function Table() {
     if (import.meta.env.DEV) return watchPlayer(player, config.radius)
   }, [])
 
-  const walking = place === 'street' && !travelling && !sheet && !lineUp && !file
+  const walking = place === 'street' && !travelling && !sheet && !lineUp && !file && !part
   useEffect(() => {
     useGameStore.getState().setEngaged(walking)
     // Reading needs the mouse back.
@@ -116,8 +118,10 @@ function Table() {
   }, [walking])
 
   const step = stepAt(stepIndex)
-  const shows = begun ? step.shows : 'model'
-  const reading = !lineUp && !match && begun && (place === 'table' || sheet !== null)
+  const onModel = part === 'weeks'
+  const telling = begun && !match && !onModel
+  const shows = telling ? step.shows : 'model'
+  const reading = !lineUp && telling && (place === 'table' || sheet !== null)
 
   // The model stands clear of whatever the column covers.
   useLayoutEffect(() => {
@@ -161,7 +165,7 @@ function Table() {
       watcher.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [reading, begun])
+  }, [reading, begun, onModel])
 
   useEffect(() => {
     stage.shadowsStale = true
@@ -184,17 +188,21 @@ function Table() {
     useVisitStore.getState().leaveMatch(to)
   }, [])
 
-  /** To whatever comes next in the case. */
+  /** To the next part of the case, whether or not the last one has been written up. */
   const goOn = useCallback(() => {
-    const { clues, startChanged, openFile, closeFile } = useVisitStore.getState()
-    if (!clues.includes(STOOD.id) && !sorted(clues)) {
+    const { clues, match, startPart, closeFile } = useVisitStore.getState()
+    const next = nextPart(clues)
+    if (next?.id === 'changed' && !clues.includes(STOOD.id)) {
       closeFile()
-      if (!useVisitStore.getState().match) play()
-    } else if (!sorted(clues)) {
-      if (useVisitStore.getState().match) leave('changed')
-      else startChanged()
-    } else openFile()
+      if (!match) play()
+    } else if (match) leave('changed')
+    else if (next) startPart(next.id)
   }, [play, leave])
+  const resume = useCallback(() => {
+    const state = useVisitStore.getState()
+    if (openPage(state) || !nextPart(state.clues)) state.openFile()
+    else goOn()
+  }, [goOn])
 
   const toStory = useCallback(() => {
     if (useVisitStore.getState().match) leave('story')
@@ -205,9 +213,9 @@ function Table() {
   if (lost) return <Reading reason="The 3D model stopped working on this device, so here is the whole story as a page." />
 
   return (
-    <div className={`visit at-${place}${begun || match ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
+    <div className={`visit at-${place}${(begun || match) && !onModel ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
       <Canvas
-        frameloop={part ? 'never' : 'always'}
+        frameloop={part && !onModel ? 'never' : 'always'}
         shadows="percentage"
         dpr={[1, quality.pixels]}
         camera={{ fov: 26, near: 0.1, far: 900 }}
@@ -242,7 +250,7 @@ function Table() {
       <div key={`${begun}${shows}`} className="lift" aria-hidden />
       {!ready && <p className="waiting">Setting the table…</p>}
 
-      {begun && !match && <header className="bar">
+      {telling && <header className="bar">
         <p className="wordmark">
           Time Machine <span>{STORY.place}</span>
         </p>
@@ -269,16 +277,16 @@ function Table() {
         )}
       </header>}
 
-      {!begun && !match && <Opening ready={ready} onPlay={goOn} />}
+      {!begun && !match && !onModel && <Opening ready={ready} onPlay={resume} />}
       {match && !travelling && <Match pad={pad} coarse={coarse} onLeave={leave} />}
 
-      {begun && place === 'table' && !travelling && !lineUp && shows === 'model' && (
+      {telling && place === 'table' && !travelling && !lineUp && shows === 'model' && (
         <>
           <Markers />
           <EdgeControl />
         </>
       )}
-      {begun && byBasis && !sheet && !lineUp && shows === 'model' && (
+      {telling && byBasis && !sheet && !lineUp && shows === 'model' && (
         <aside className="legend" aria-label="What the colours mean">
           <EvidenceKey />
         </aside>
@@ -309,6 +317,8 @@ function Table() {
       {lineUp && !match && <LineUp id={lineUp} />}
 
       {part === 'changed' && <Changed />}
+      {part === 'age' && <Age />}
+      {onModel && <Weeks column={column} onStory={toStory} />}
       {file && <CaseFile onLook={goOn} onStory={toStory} />}
 
       <p key={notice?.id} className={match ? 'notice notice-case' : 'notice'} role="status">

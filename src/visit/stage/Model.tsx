@@ -19,7 +19,7 @@ import {
 import { SITE_OF, WORLDS } from '../../era/eras'
 import { WorldView } from '../../render/WorldView'
 import type { Building, WorldDefinition } from '../../world/types'
-import { FIRST_DAY, SECOND_DAY, useVisitStore } from '../visitStore'
+import { FIRST_DAY, onPoster, SECOND_DAY } from '../visitStore'
 import { inside, outside } from './crop'
 import { Day } from './Day'
 import { CUT, EDGE_FROM, EDGE_TO, FIRST_DAY_PLANE, mix, SECOND_DAY_PLANE, smooth, stage } from './stage'
@@ -106,7 +106,7 @@ function DividingEdge() {
 
   useFrame(() => {
     const x = stage.edgeX
-    const colour = useVisitStore.getState().begun ? SIGNAL : OPENING_EDGE
+    const colour = onPoster() ? OPENING_EDGE : SIGNAL
     edgeLine.color.set(colour)
     edgeSheet.color.set(colour)
     if (group.current) {
@@ -198,7 +198,7 @@ function setAir(scene: Scene, air: number) {
   const [near, far] = SITE_OF[FIRST_DAY].atmosphere.haze
   const background = scene.background as Color
   const fog = scene.fog as Fog
-  background.lerpColors(useVisitStore.getState().begun ? GALLERY : POSTER, SKY, air)
+  background.lerpColors(onPoster() ? POSTER : GALLERY, SKY, air)
   fog.color.copy(background)
   // At the table, the floor fades out just past the model.
   fog.near = mix(stage.distance + 24, near, air)
@@ -229,7 +229,7 @@ function Surroundings({ shown }: { shown: boolean }) {
   }, [scene, gl])
 
   useFrame(() => {
-    const { begun } = useVisitStore.getState()
+    const begun = !onPoster()
     setAir(scene, airAt(stage.down))
     floorMaterial.color.lerpColors(begun ? TABLE : POSTER, PAVEMENT, airAt(stage.down))
     plinthMaterial.color.set(begun ? PLINTH : OPENING_PLINTH)

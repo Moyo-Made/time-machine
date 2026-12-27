@@ -50,6 +50,6 @@ Run on 26 December 2026 in a cloud container with Playwright's Chromium and **no
 | Visitor browser tests | Pass, 3 of them new. The four archive tests on a desktop ran just before two small last changes (shorter answers, one notice removed), the rest after |
 | Developer's version, `/?lab` | The three failures known from before, and one that comes and goes |
 
-The known failures are `discovery.spec.ts:191` and `time-shift.spec.ts:150` and `:226`. The other is `time-shift.spec.ts:169`, which reads an effect lasting 0.48 seconds. Run alone it failed 3 times in 19 here, and 0 in 8 on the code before this milestone, which is too few to tell the two apart. `/?lab` loads none of the files changed here, so a slow container is the likely cause, not a proven one.
+The known failures are `discovery.spec.ts:191` and `time-shift.spec.ts:150` and `:226`. The other is `time-shift.spec.ts:169`, which reads an effect lasting 0.48 seconds. Run alone it failed 3 times in 19 here, and 0 in 8 on the code before this milestone, which was too few to tell the two apart. A later comparison found the same failure on the older code: see [Milestone 11](../milestone-11/).
 
 **Not verified:** a real phone, a real graphics card, any browser but Chromium, a screen reader, and whether it is fun.

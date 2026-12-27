@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DAYS, FINDINGS, type Placement } from '../story/case'
-import { allPlaced, misplaced, sorted } from './casework'
+import { allPlaced, isDone, misplaced } from './casework'
 import { CaseButton } from './CaseFile'
 import { Print } from './Print'
 import { useVisitStore } from './visitStore'
@@ -11,7 +11,7 @@ const SIDES = ['before', 'after'] as const
 /** Two photographs, two weeks apart: what changed, what did not, and what cannot be seen. */
 export function Changed() {
   const placed = useVisitStore((state) => state.placed)
-  const done = useVisitStore((state) => sorted(state.clues))
+  const done = useVisitStore((state) => isDone('changed', state.clues))
   const { putIn, earn, openFile, toStory } = useVisitStore.getState()
   const [index, setIndex] = useState(() => Math.max(0, FINDINGS.findIndex(({ clue }) => !placed[clue.id])))
   const [shown, setShown] = useState({ before: 0, after: 0 })

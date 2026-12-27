@@ -4,7 +4,7 @@ import { CUT, edgeAt, EDGE_FROM, EDGE_TO, stage } from './stage/stage'
 import { frontAt, usePin } from './stage/pins'
 import { FIRST_DAY, SECOND_DAY, useVisitStore } from './visitStore'
 
-const handlePoint = () => ({ x: stage.edgeX, y: 1.6, z: CUT.maxZ + 0.4 })
+const handlePoint = () => ({ x: stage.edgeX, y: useVisitStore.getState().part ? 8 : 1.6, z: CUT.maxZ + 0.4 })
 
 /**
  * Moves the dividing edge: a slider that works with any pointer, a keyboard

@@ -11,8 +11,9 @@ const visit: SavedVisit = {
   note: 'The sound of the market.',
   clues: ['stood', 'tape'],
   placed: { tape: 'hidden', figure: 'changed' },
+  marks: { d1846: 'word', p1903: 'one', 'q-who': 'unknown' },
   filled: { tape: 'unknown', 'tape.why': 'tape' },
-  closed: false,
+  closed: [],
 }
 const raw = (change: object) => JSON.stringify({ ...JSON.parse(formatVisit(visit)), ...change })
 
@@ -30,9 +31,15 @@ describe('a remembered visit', () => {
   })
 
   it('keeps only casework the case still has, and never a page that does not hold up', () => {
-    const read = parseVisit(raw({ clues: ['tape', 'gone', 4], placed: { tape: 'lost', gone: 'same', door: 'hidden' }, filled: { tape: 'up', market: 'sang', 'tape.why': 'figure' }, closed: true }), story)
-    expect(read).toMatchObject({ clues: ['tape'], placed: { door: 'hidden' }, filled: { tape: 'up' }, closed: false })
-    expect(parseVisit(raw({ clues: undefined, placed: 3, filled: null, closed: 'yes' }), story)).toMatchObject({ clues: [], placed: {}, filled: {}, closed: false })
+    const read = parseVisit(raw({ clues: ['tape', 'lost', 4], placed: { tape: 'lost', gone: 'same', door: 'hidden' }, filled: { tape: 'up', market: 'sang', 'tape.why': 'figure' }, closed: true }), story)
+    expect(read).toMatchObject({ clues: ['tape'], placed: { door: 'hidden' }, filled: { tape: 'up' }, closed: [] })
+    expect(parseVisit(raw({ marks: { d1846: 'one', p1903: 'one', gone: 'one' } }), story).marks).toEqual({ p1903: 'one' })
+    expect(parseVisit(raw({ clues: undefined, placed: 3, filled: null, closed: 'yes' }), story)).toMatchObject({ clues: [], placed: {}, filled: {}, closed: [] })
+  })
+
+  it('still knows a page that was finished when there was only one', () => {
+    const filled = { standing: 'stood', 'standing.why': 'stood', market: 'came', 'market.why': 'umbrellas', tape: 'unknown', 'tape.why': 'tape' }
+    expect(parseVisit(raw({ clues: ['stood', 'umbrellas', 'tape'], filled, closed: true }), story).closed).toEqual(['first'])
   })
 
   it('keeps the step inside the story and the note inside its limit', () => {

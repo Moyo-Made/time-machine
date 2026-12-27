@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { shortName } from '../content/records'
+import { RECORDS, shortName } from '../content/records'
 import { SOURCES, type SourceId } from '../content/sources'
-import { CLUES, PAGE } from '../story/case'
-import { allFilled, sorted, unsupported, whyKey } from './casework'
+import { CLUES, PARTS, type Page as CasePage } from '../story/case'
+import { allFilled, isDone, nextPart, openPage, unsupported, whyKey } from './casework'
 import { Print } from './Print'
 import { useVisitStore } from './visitStore'
 
@@ -19,7 +19,13 @@ function Evidence({ id }: { id: SourceId }) {
   const source = SOURCES.find((candidate) => candidate.id === id)
   return (
     <div className="evidence" data-testid={`evidence-${id}`}>
-      <Print id={id} />
+      {source?.mayDisplay ? (
+        <Print id={id} />
+      ) : (
+        <p>
+          {RECORDS[id]?.shows} It is in copyright, so we cannot show it here.
+        </p>
+      )}
       {source && (
         <a href={source.address} target="_blank" rel="noreferrer">
           See the original
@@ -65,16 +71,42 @@ function Clues({ clues }: { clues: readonly string[] }) {
   )
 }
 
-function Page({ clues, onStory }: { clues: readonly string[]; onStory: () => void }) {
+const textOf = (options: readonly { readonly id: string; readonly text: string }[], id: string | undefined) => options.find((option) => option.id === id)?.text
+
+function Written({ page }: { page: CasePage }) {
   const filled = useVisitStore((state) => state.filled)
-  const closed = useVisitStore((state) => state.closed)
+  return (
+    <section className="page" data-testid={`page-${page.id}`} data-closed>
+      <h2>{page.title}</h2>
+      <ol>
+        {page.sentences.map(({ id, start, choices }) => (
+          <li key={id}>
+            <p>
+              <strong>
+                {start} {textOf(choices, filled[id])}.
+              </strong>
+            </p>
+            <p className="small">We know from: {CLUES.find((clue) => clue.id === filled[whyKey(id)])?.name}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="stamp" data-testid={`stamp-${page.id}`}>
+        Holds up
+      </p>
+      <p>{page.close}</p>
+    </section>
+  )
+}
+
+function Unwritten({ page, clues }: { page: CasePage; clues: readonly string[] }) {
+  const filled = useVisitStore((state) => state.filled)
   const { fill, closePage } = useVisitStore.getState()
   const [refusals, setRefusals] = useState(0)
   const [reply, setReply] = useState('')
 
   const check = () => {
-    const wrong = unsupported(filled)
-    if (!wrong) return closePage()
+    const wrong = unsupported(page, filled)
+    if (!wrong) return closePage(page.id)
     setRefusals((count) => count + 1)
     setReply(refusals === 0 ? `This page does not hold up yet. ${wrong.again}` : `This page does not hold up yet. The trouble is in “${wrong.start}…”. ${wrong.again}`)
   }
@@ -84,15 +116,15 @@ function Page({ clues, onStory }: { clues: readonly string[]; onStory: () => voi
   }
 
   return (
-    <section className="page" data-testid="page" data-closed={closed}>
-      <h2>Page one: the last weeks</h2>
-      {!closed && <p>Finish the three sentences. Each needs a clue behind it. They are checked together.</p>}
+    <section className="page" data-testid={`page-${page.id}`} data-writing>
+      <h2>{page.title}</h2>
+      <p>Finish the three sentences. Each needs a clue behind it. They are checked together.</p>
       <ol>
-        {PAGE.map(({ id, start, choices }) => (
+        {page.sentences.map(({ id, start, choices }) => (
           <li key={id}>
             <label>
               {start}{' '}
-              <select value={filled[id] ?? ''} disabled={closed} onChange={(event) => set(id, event.target.value)} data-testid={`says-${id}`}>
+              <select value={filled[id] ?? ''} onChange={(event) => set(id, event.target.value)} data-testid={`says-${id}`}>
                 <option value="" disabled>
                   choose…
                 </option>
@@ -105,7 +137,7 @@ function Page({ clues, onStory }: { clues: readonly string[]; onStory: () => voi
             </label>
             <label>
               We know from{' '}
-              <select value={filled[whyKey(id)] ?? ''} disabled={closed} onChange={(event) => set(whyKey(id), event.target.value)} data-testid={`why-${id}`}>
+              <select value={filled[whyKey(id)] ?? ''} onChange={(event) => set(whyKey(id), event.target.value)} data-testid={`why-${id}`}>
                 <option value="" disabled>
                   choose a clue…
                 </option>
@@ -119,29 +151,12 @@ function Page({ clues, onStory }: { clues: readonly string[]; onStory: () => voi
           </li>
         ))}
       </ol>
-      {closed ? (
-        <>
-          <p className="stamp" data-testid="stamp">
-            Holds up
-          </p>
-          <p>
-            You can now say three things about those two weeks, and how you know each one. One of them is that you cannot know. The rest of this file is not built yet, but the
-            story goes on.
-          </p>
-          <button type="button" className="plate" onClick={onStory} data-testid="file-story">
-            On to the story
-          </button>
-        </>
-      ) : (
-        <>
-          <button type="button" className="plate" disabled={!allFilled(filled)} onClick={check} data-testid="check-page">
-            Check the page
-          </button>
-          <p role="status" className="verdict" data-testid="page-reply">
-            {reply}
-          </p>
-        </>
-      )}
+      <button type="button" className="plate" disabled={!allFilled(page, filled)} onClick={check} data-testid="check-page">
+        Check the page
+      </button>
+      <p role="status" className="verdict" data-testid="page-reply">
+        {reply}
+      </p>
     </section>
   )
 }
@@ -150,11 +165,17 @@ function Page({ clues, onStory }: { clues: readonly string[]; onStory: () => voi
 export function CaseFile({ onLook, onStory }: { onLook: () => void; onStory: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const clues = useVisitStore((state) => state.clues)
+  const closed = useVisitStore((state) => state.closed)
   const close = useVisitStore.getState().closeFile
+  const next = nextPart(clues)
+  const writing = openPage({ clues, closed })
   useEffect(() => {
     const element = dialog.current
     element?.showModal()
+    if (closed.length > 0) element?.querySelector('[data-writing]')?.scrollIntoView()
     return () => element?.close()
+    // Only on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
@@ -171,17 +192,33 @@ export function CaseFile({ onLook, onStory }: { onLook: () => void; onStory: () 
           <h2>Clues</h2>
           <Clues clues={clues} />
         </section>
-        {sorted(clues) ? (
-          <Page clues={clues} onStory={onStory} />
-        ) : (
+        <div className="pages">
+          {PARTS.filter(({ id }) => isDone(id, clues)).map(({ page }) =>
+            closed.includes(page.id) ? <Written key={page.id} page={page} /> : <Unwritten key={page.id} page={page} clues={clues} />,
+          )}
           <section className="page">
-            <h2>Page one: the last weeks</h2>
-            <p>There is not enough here to write it yet.</p>
-            <button type="button" className="plate" onClick={onLook} data-testid="file-look">
-              {clues.length > 0 ? 'What changed?' : 'Start looking'}
-            </button>
+            {next ? (
+              <>
+                <h2>{next.page.title}</h2>
+                <p>There is not enough here to write it yet.</p>
+              </>
+            ) : (
+              !writing && <p>The last part, closing the case, is not built yet. The story goes on.</p>
+            )}
+            <div className="row">
+              {next && (
+                <button type="button" className={writing ? 'quiet' : 'plate'} onClick={onLook} data-testid="file-look">
+                  {clues.length > 0 ? next.title : 'Start looking'}
+                </button>
+              )}
+              {clues.length > 0 && !writing && (
+                <button type="button" className={next ? 'quiet' : 'plate'} onClick={onStory} data-testid="file-story">
+                  {next ? 'Skip to the story' : 'On to the story'}
+                </button>
+              )}
+            </div>
           </section>
-        )}
+        </div>
       </div>
     </dialog>
   )
