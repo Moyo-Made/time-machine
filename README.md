@@ -32,6 +32,7 @@ Eight milestones are done, and the ninth has begun:
 - **Milestone 09** (begun): a new opening screen, and the first piece of play. Hold a real photograph, walk to where it was taken, then find what the model leaves out. See [docs/milestone-09/](docs/milestone-09/) and [the game plan](docs/GAME-PLAN.md).
 - **Milestone 10** (to be played): the case file, and "What changed?", which compares photographs taken two weeks apart. See [docs/milestone-10/](docs/milestone-10/).
 - **Milestone 11** (to be played): "How old was it?", which follows dates back to their sources, and "Seven weeks", played on the model. See [docs/milestone-11/](docs/milestone-11/).
+- **Milestone 12** (to be played): "Close the case", the last of the five parts. See [docs/milestone-12/](docs/milestone-12/).
 
 There are no characters.
 

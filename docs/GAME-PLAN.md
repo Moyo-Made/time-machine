@@ -16,7 +16,7 @@ The question is unchanged: *What happened to Ilojo Bar, and how do we know?* Ilo
 | 2. What changed? | Compares 17 July with 1 August and sorts what they find: changed, the same, or cannot be seen | Not seeing a thing is not proof that it is gone | C-10, C-11, C-12, C-13 | Built, [to be played](milestone-10/) |
 | 3. How old was it? | Weighs the competing dates by what each one rests on | A date is only as good as its source | T-thesis, T-deeds | Built, [to be played](milestone-11/) |
 | 4. Seven weeks | Compares 1 August with 18 September and marks what the records prove | The difference between what is seen and who is said to have done it | C-12, C-13, W-2016, T-thesis | Built, [to be played](milestone-11/) |
-| 5. Close the case | Completes sentences from the clues collected | Saying how something is known, and when it is not | All of them | Case file and three pages built. The last page is next |
+| 5. Close the case | Completes sentences from the clues collected | Saying how something is known, and when it is not | All of them | Built, [to be played](milestone-12/) |
 
 ### What part 2 can rest on
 

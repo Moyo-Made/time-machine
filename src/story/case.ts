@@ -564,3 +564,88 @@ export const PARTS: readonly Part[] = [
 ]
 
 export const CLUES: readonly Clue[] = [STOOD, ...PARTS.flatMap((part) => part.clues)]
+
+// Close the case ---------------------------------------------------------------
+// Each line restates clues already in the file. It adds nothing of its own.
+
+export const WHENS = [
+  { id: 'july', text: 'on 17 July 2016' },
+  { id: 'y1855', text: 'in 1855' },
+  { id: 'september', text: 'on 18 September 2016' },
+  { id: 'between', text: 'between 1903 and 1914' },
+  { id: 'august', text: 'on 1 August 2016' },
+  { id: 'y1880', text: 'in about 1880' },
+  { id: 'eleventh', text: 'on 11 September 2016' },
+] as const
+
+export const SEALS = [
+  { id: 'shown', text: 'Seen', means: 'a photograph shows it' },
+  { id: 'told', text: 'Reported', means: 'someone says so' },
+  { id: 'unknown', text: 'Not known', means: 'the records do not settle it' },
+] as const
+
+export interface Line {
+  readonly id: string
+  readonly text: string
+  /** A line with no date is one that no date can finish. */
+  readonly when?: Question
+  readonly proof: Question
+  /** Clues already in the file that it restates. */
+  readonly clues: readonly string[]
+  /** Those of the clues' records that this line rests on. */
+  readonly sources: readonly SourceId[]
+}
+
+const line = (id: string, text: string, when: readonly [answer: string, again: string] | null, proof: readonly [answer: string, again: string], clues: readonly string[], sources: readonly SourceId[]): Line => ({
+  id,
+  text,
+  ...(when && { when: { id: `${id}-when`, ask: text, answer: when[0], again: when[1] } }),
+  proof: { id: `${id}-proof`, ask: text, answer: proof[0], again: proof[1] },
+  clues,
+  sources,
+})
+
+export const LINES: readonly Line[] = [
+  line(
+    'c-made',
+    'The building as a whole was made',
+    ['between', 'Look again at the dates people give for its age, and at which of them rests on papers.'],
+    ['told', 'Nobody photographed it being made. Ask where its dates come from.'],
+    ['deeds'],
+    ['T-thesis', 'T-deeds'],
+  ),
+  line(
+    'c-tape',
+    'Red and white tape ran across its ground floor',
+    ['july', 'Look again for the day when the ground floor could be seen.'],
+    ['shown', 'Look again at the two photographs of 17 July.'],
+    ['tape'],
+    ['C-10', 'C-11'],
+  ),
+  line(
+    'c-market',
+    'A market stood in front and hid its ground floor',
+    ['august', 'Look again for the day when umbrellas stood along the front.'],
+    ['shown', 'Look again at the photographs with the umbrellas in them.'],
+    ['umbrellas', 'tape'],
+    ['C-12', 'C-13'],
+  ),
+  line('c-still', 'Whether the tape was still there behind the market', null, ['unknown', 'Look again at what the market hides.'], ['tape'], ['C-12', 'C-13']),
+  line(
+    'c-down',
+    'It was demolished',
+    ['eleventh', 'Look again at the clue about the day it came down.'],
+    ['told', 'Ask whether any photograph here shows the building coming down.'],
+    ['day'],
+    ['W-2016', 'T-thesis'],
+  ),
+  line(
+    'c-gone',
+    'No building stood on the plot, only broken brick, earth, timber and sheet metal',
+    ['september', 'Look again for the day of the ten photographs of the plot.'],
+    ['shown', 'Look again at what the ten photographs of the plot show by themselves.'],
+    ['gone'],
+    ['W-2016'],
+  ),
+  line('c-who', 'Who was responsible for the demolition', null, ['unknown', 'Look again at what the signboard can and cannot prove.'], ['board'], ['W-2016', 'T-thesis']),
+]

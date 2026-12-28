@@ -1,4 +1,4 @@
-import { CLUES, FINDINGS, FINDS, PAPERS, PARTS, PROOFS, RESTS, SHOWS_ONE, TRAILS, type Page, type PartId, type Placement, type Question } from '../story/case'
+import { CLUES, FINDINGS, FINDS, LINES, PAPERS, PARTS, PROOFS, RESTS, SEALS, SHOWS_ONE, TRAILS, WHENS, type Page, type PartId, type Placement, type Question } from '../story/case'
 
 export type Placed = Readonly<Record<string, Placement>>
 /** An answer to each question, under its own id. */
@@ -27,6 +27,13 @@ export const openPage = ({ clues, closed }: Pick<Casework, 'clues' | 'closed'>) 
 
 export const QUESTIONS = FINDS.flatMap((find) => find.questions)
 
+const WHEN = LINES.flatMap((line) => line.when ?? [])
+const PROOF = LINES.map((line) => line.proof)
+/** Closing the case, in order: what happened, then how it is known. Each is checked by itself. */
+export const CLOSING = { dated: WHEN, case: [...WHEN, ...PROOF] } as const
+export type ClosingStep = keyof typeof CLOSING
+export const isClosed = (closed: readonly string[]) => closed.includes('case')
+
 /** The years the papers leave open, as they have been marked so far. */
 export function span(marks: Marks) {
   const from = PAPERS.findLast(({ id }) => marks[id] === 'apart')?.year
@@ -40,6 +47,8 @@ const OPTIONS: ReadonlyMap<string, readonly string[]> = new Map(
       [TRAILS, RESTS],
       [PAPERS, SHOWS_ONE],
       [QUESTIONS, PROOFS],
+      [WHEN, WHENS],
+      [PROOF, SEALS],
     ] as const
   ).flatMap(([questions, options]) => questions.map((question) => [question.id, options.map((option) => option.id)] as const)),
 )
@@ -51,7 +60,7 @@ export interface Casework {
   readonly placed: Placed
   readonly marks: Marks
   readonly filled: Filled
-  /** The pages that have been checked and hold up. */
+  /** The pages, and the steps of closing the case, that have been checked and hold up. */
   readonly closed: readonly string[]
 }
 
@@ -79,5 +88,6 @@ export function parseCasework(saved: Record<string, unknown>): Casework {
   // When there was one page, this was only true or false.
   const shut: unknown[] = saved.closed === true ? [PARTS[0]!.page.id] : Array.isArray(saved.closed) ? saved.closed : []
   const closed = PARTS.map((part) => part.page).filter((page) => shut.includes(page.id) && !unsupported(page, filled)).map((page) => page.id)
-  return { clues, placed, marks, filled, closed }
+  const steps = nextPart(clues) ? [] : (Object.keys(CLOSING) as ClosingStep[]).filter((step) => shut.includes(step) && !mismarked(CLOSING[step], marks))
+  return { clues, placed, marks, filled, closed: [...closed, ...steps] }
 }

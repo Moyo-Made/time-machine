@@ -100,6 +100,11 @@ const second = {
   filled: { ...first.filled, made: 'between', 'made.why': 'deeds', rests: 'nothing', 'rests.why': 'book', joining: 'unknown', 'joining.why': 'deeds' },
   closed: ['first', 'second'],
 }
+const third = {
+  clues: [...second.clues, 'gone', 'day', 'fence', 'board'],
+  filled: { ...second.filled, down: 'came', 'down.why': 'gone', date: 'told', 'date.why': 'day', who: 'unknown', 'who.why': 'board' },
+  closed: ['first', 'second', 'third'],
+}
 const mark = (page: Page, id: string, answer: string) => page.getByTestId(`mark-${id}-${answer}`).click()
 
 async function follow(page: Page, trail: string) {
@@ -176,7 +181,42 @@ test.describe('how old it was, and the seven weeks', () => {
 
     await page.reload()
     await ready(page)
+    await expect(page.getByTestId('play')).toHaveText('Go on with the case')
+  })
+
+  test('closes the case in two steps, and keeps the statement', async ({ page }) => {
+    await comeBack(page, third)
+    await expect(page.getByTestId('close-case')).toBeVisible()
+    for (const date of ['y1855', 'july', 'august', 'september', 'eleventh']) await page.getByTestId(`date-${date}`).click()
+    await page.getByTestId('check-dates').click()
+    await expect(page.getByTestId('closing-reply')).toContainText('its age')
+    await page.getByTestId('blank-c-made').click()
+    await page.getByTestId('date-between').click()
+    // One date cannot be in two places.
+    await page.getByTestId('blank-c-down').click()
+    await page.getByTestId('date-eleventh').click()
+    await expect(page.getByTestId('blank-c-gone')).toHaveText('when?')
+    await expect(page.getByTestId('check-dates')).toBeDisabled()
+    await page.getByTestId('date-september').click()
+    await page.getByTestId('check-dates').click()
+
+    const stamps = { made: 'told', tape: 'shown', market: 'shown', still: 'unknown', down: 'told', gone: 'shown', who: 'told' }
+    for (const [line, stamp] of Object.entries(stamps)) await page.getByTestId(`seal-c-${line}-${stamp}`).click()
+    await page.getByTestId('check-case').click()
+    await expect(page.getByTestId('closing-reply')).toContainText('signboard')
+    await page.getByTestId('seal-c-who-unknown').click()
+    await page.getByTestId('check-case').click()
+    await expect(page.getByTestId('statement').getByText('Not known', { exact: true })).toHaveCount(2)
+    await page.locator('#close-note').fill('The sound of the market.')
+
+    await page.reload()
+    await ready(page)
     await expect(page.getByTestId('play')).toHaveText('Open the case file')
+    await page.getByTestId('play').click()
+    await page.getByTestId('file-look').click()
+    await expect(page.locator('#close-note')).toHaveValue('The sound of the market.')
+    await page.getByTestId('close-story').click()
+    await expect(page.getByTestId('step-country')).toBeVisible()
   })
 
   test('can be played from the street, and left for the story', async ({ page }) => {
@@ -235,5 +275,18 @@ test.describe('the case on a phone', () => {
     expect(found.width).toBeGreaterThanOrEqual(44)
     const column = page.getByTestId('weeks')
     expect(await column.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
+  })
+
+  test('closes the case with a thumb', async ({ page }) => {
+    await comeBack(page, third)
+    for (const date of ['between', 'july', 'august', 'eleventh', 'september']) {
+      expect((await page.getByTestId(`date-${date}`).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+      await page.getByTestId(`date-${date}`).tap()
+    }
+    await page.getByTestId('check-dates').tap()
+    const stamp = page.getByTestId('seal-c-made-told')
+    expect((await stamp.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    const sheet = page.getByTestId('close-case')
+    expect(await sheet.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
   })
 })

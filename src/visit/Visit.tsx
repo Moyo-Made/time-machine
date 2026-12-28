@@ -15,8 +15,9 @@ import { STOOD } from '../story/case'
 import { MATCH } from '../story/match'
 import { CaseFile } from './CaseFile'
 import { Age } from './Age'
-import { nextPart, openPage } from './casework'
+import { isClosed, nextPart, openPage } from './casework'
 import { Changed } from './Changed'
+import { Close } from './Close'
 import { canDraw3D, firstQuality, QUALITY, SLOW_SAMPLES, TOO_SLOW_MS, useCoarsePointer, useReducedMotion } from './device'
 import { EdgeControl } from './EdgeControl'
 import { EvidenceKey, HelpSheet } from './HelpSheet'
@@ -196,11 +197,11 @@ function Table() {
       closeFile()
       if (!match) play()
     } else if (match) leave('changed')
-    else if (next) startPart(next.id)
+    else startPart(next?.id ?? 'close')
   }, [play, leave])
   const resume = useCallback(() => {
     const state = useVisitStore.getState()
-    if (openPage(state) || !nextPart(state.clues)) state.openFile()
+    if (openPage(state) || isClosed(state.closed)) state.openFile()
     else goOn()
   }, [goOn])
 
@@ -318,6 +319,7 @@ function Table() {
 
       {part === 'changed' && <Changed />}
       {part === 'age' && <Age />}
+      {part === 'close' && <Close onStory={toStory} />}
       {onModel && <Weeks column={column} onStory={toStory} />}
       {file && <CaseFile onLook={goOn} onStory={toStory} />}
 

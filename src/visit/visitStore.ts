@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { pictureOf } from '../content/pictures'
 import { CLUES, PARTS, STOOD, type PartId, type Placement } from '../story/case'
 import { MATCH } from '../story/match'
-import { isStarted, NO_CASEWORK, unsupported, type Casework } from './casework'
+import { CLOSING, isStarted, mismarked, NO_CASEWORK, unsupported, type Casework, type ClosingStep } from './casework'
 import { edgeAt, stage } from './stage/stage'
 import type { SourceId } from '../content/sources'
 import { findPoi } from '../discovery/catalogue'
@@ -44,7 +44,7 @@ interface VisitState extends Casework {
   /** What was open before a source was opened from it, so that closing goes back. */
   under: Sheet | null
   /** The part of the case being played, over everything else. */
-  part: PartId | null
+  part: PartId | 'close' | null
   /** Whether the case file is open. */
   file: boolean
   /** Looking for where the photograph was taken from, then for what the model leaves out of it. */
@@ -59,7 +59,7 @@ interface VisitState extends Casework {
   startMatch: () => void
   settleMatch: () => void
   leaveMatch: (to: 'changed' | 'story') => void
-  startPart: (part: PartId) => void
+  startPart: (part: PartId | 'close') => void
   putIn: (finding: string, placement: Placement) => void
   mark: (question: string, answer: string) => void
   earn: (clues: readonly string[]) => void
@@ -67,6 +67,7 @@ interface VisitState extends Casework {
   closeFile: () => void
   fill: (key: string, value: string) => void
   closePage: (page: string) => void
+  settle: (step: ClosingStep) => void
   /** Leaves the case for the story. */
   toStory: () => void
   goTo: (step: number) => void
@@ -157,6 +158,9 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
   closePage: (id) => {
     const page = PARTS.find((part) => part.page.id === id)?.page
     if (page && !unsupported(page, get().filled) && !get().closed.includes(id)) set({ closed: [...get().closed, id] })
+  },
+  settle: (step) => {
+    if (!mismarked(CLOSING[step], get().marks) && !get().closed.includes(step)) set({ closed: [...get().closed, step] })
   },
   toStory: () => {
     if (get().part === 'weeks') set({ edge: STORY.steps[get().step]!.edge })

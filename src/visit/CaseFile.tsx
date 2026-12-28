@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { RECORDS, shortName } from '../content/records'
 import { SOURCES, type SourceId } from '../content/sources'
 import { CLUES, PARTS, type Page as CasePage } from '../story/case'
-import { allFilled, isDone, nextPart, openPage, unsupported, whyKey } from './casework'
+import { allFilled, isClosed, isDone, nextPart, openPage, unsupported, whyKey } from './casework'
 import { Print } from './Print'
 import { useVisitStore } from './visitStore'
 
@@ -203,17 +203,18 @@ export function CaseFile({ onLook, onStory }: { onLook: () => void; onStory: () 
                 <p>There is not enough here to write it yet.</p>
               </>
             ) : (
-              !writing && <p>The last part, closing the case, is not built yet. The story goes on.</p>
+              <>
+                <h2>{isClosed(closed) ? 'The case is closed' : 'Close the case'}</h2>
+                <p>{isClosed(closed) ? 'Your statement is finished.' : 'You have every clue there is. Put them into one statement.'}</p>
+              </>
             )}
             <div className="row">
-              {next && (
-                <button type="button" className={writing ? 'quiet' : 'plate'} onClick={onLook} data-testid="file-look">
-                  {clues.length > 0 ? next.title : 'Start looking'}
-                </button>
-              )}
+              <button type="button" className={writing ? 'quiet' : 'plate'} onClick={onLook} data-testid="file-look">
+                {clues.length === 0 ? 'Start looking' : next ? next.title : isClosed(closed) ? 'Read your statement' : 'Close the case'}
+              </button>
               {clues.length > 0 && !writing && (
-                <button type="button" className={next ? 'quiet' : 'plate'} onClick={onStory} data-testid="file-story">
-                  {next ? 'Skip to the story' : 'On to the story'}
+                <button type="button" className="quiet" onClick={onStory} data-testid="file-story">
+                  {isClosed(closed) ? 'On to the story' : 'Skip to the story'}
                 </button>
               )}
             </div>

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { pictureOf } from '../content/pictures'
 import { MATCH } from '../story/match'
-import { PARTS } from '../story/case'
-import { isStarted } from './casework'
+import { isClosed, isStarted } from './casework'
 import { savedVisit, STORY, useVisitStore } from './visitStore'
 
 const [asked, rest] = STORY.question.split(/(?<=,) /)
@@ -21,7 +20,7 @@ export function Opening({ ready, onPlay }: { ready: boolean; onPlay: () => void 
   )
   const game = playable && (
     <button type="button" className={earlier ? 'quiet' : 'plate'} onClick={onPlay} disabled={!ready} data-testid="play">
-      {saved.closed.length === PARTS.length ? 'Open the case file' : started ? 'Go on with the case' : earlier ? 'Match the photograph' : 'Start looking'}
+      {isClosed(saved.closed) ? 'Open the case file' : started ? 'Go on with the case' : earlier ? 'Match the photograph' : 'Start looking'}
     </button>
   )
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { discover, EMPTY_JOURNAL } from '../discovery/journal'
+import { CLUES } from '../story/case'
 import { ilojoStory as story } from '../story/ilojo'
+import { CLOSING } from './casework'
 import { EMPTY_VISIT, forgetVisit, formatVisit, NOTE_LIMIT, parseVisit, readVisit, writeVisit, type SavedVisit } from './saved'
 
 const visit: SavedVisit = {
@@ -40,6 +42,15 @@ describe('a remembered visit', () => {
   it('still knows a page that was finished when there was only one', () => {
     const filled = { standing: 'stood', 'standing.why': 'stood', market: 'came', 'market.why': 'umbrellas', tape: 'unknown', 'tape.why': 'tape' }
     expect(parseVisit(raw({ clues: ['stood', 'umbrellas', 'tape'], filled, closed: true }), story).closed).toEqual(['first'])
+  })
+
+  it('remembers a closed case only while it holds up', () => {
+    const clues = CLUES.map((clue) => clue.id)
+    const marks = Object.fromEntries(CLOSING.case.map(({ id, answer }) => [id, answer]))
+    const closed = ['dated', 'case']
+    expect(parseVisit(raw({ clues, marks, closed }), story).closed).toEqual(closed)
+    expect(parseVisit(raw({ clues, marks: { ...marks, 'c-who-proof': 'told' }, closed }), story).closed).toEqual(['dated'])
+    expect(parseVisit(raw({ clues: clues.slice(1, 4), marks, closed }), story).closed).toEqual([])
   })
 
   it('keeps the step inside the story and the note inside its limit', () => {

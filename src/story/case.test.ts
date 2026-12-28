@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { pictureOf } from '../content/pictures'
 import { SOURCES } from '../content/sources'
 import { findPoi } from '../discovery/catalogue'
-import { allFilled, allPlaced, isDone, mismarked, misplaced, nextPart, openPage, QUESTIONS, span, unsupported, whyKey } from '../visit/casework'
-import { CLUES, DAYS, FINDINGS, FINDS, PAPERS, PARTS, PROOFS, RESTS, SHOWS_ONE, TRAILS } from './case'
+import { allFilled, allPlaced, CLOSING, isDone, mismarked, misplaced, nextPart, openPage, QUESTIONS, span, unsupported, whyKey } from '../visit/casework'
+import { CLUES, DAYS, FINDINGS, FINDS, LINES, PAPERS, PARTS, PROOFS, RESTS, SEALS, SHOWS_ONE, TRAILS, WHENS } from './case'
 
 const SENTENCES = PARTS.flatMap((part) => part.page.sentences)
 const FIRST = PARTS[0]!.page
@@ -18,7 +18,7 @@ describe('the case', () => {
       expect(clue.sources.length, clue.id).toBeGreaterThan(0)
       for (const id of clue.sources) expect(known).toContain(id)
     }
-    for (const ids of [CLUES, SENTENCES, [...TRAILS, ...PAPERS, ...QUESTIONS]].map((list) => list.map(({ id }) => id))) expect(new Set(ids).size).toBe(ids.length)
+    for (const ids of [CLUES, SENTENCES, [...TRAILS, ...PAPERS, ...QUESTIONS, ...CLOSING.case]].map((list) => list.map(({ id }) => id))) expect(new Set(ids).size).toBe(ids.length)
   })
 
   it('points at pictures that may be shown, on the right day', () => {
@@ -67,7 +67,7 @@ describe('how old it was, and the seven weeks', () => {
 
   it('names no one, and says of the demolition only that it is not settled', () => {
     expect(QUESTIONS.find(({ id }) => id === 'q-who')?.answer).toBe('unknown')
-    const words = JSON.stringify([PARTS, TRAILS, PAPERS, FINDS])
+    const words = JSON.stringify([PARTS, TRAILS, PAPERS, FINDS, LINES])
     for (const name of ['Fernande', 'Olaiya', 'Couto', 'Guedes', 'Santos', 'Alonge', 'Godwin', 'Zeijl']) expect(words).not.toContain(name)
   })
 
@@ -79,6 +79,28 @@ describe('how old it was, and the seven weeks', () => {
     expect(openPage({ clues, closed: [] })?.id).toBe('first')
     expect(openPage({ clues, closed: ['first'] })).toBeUndefined()
     expect(nextPart(CLUES.map((clue) => clue.id))).toBeUndefined()
+  })
+})
+
+describe('closing the case', () => {
+  it('has a place for each date but two, and a stamp for every line', () => {
+    const dates = CLOSING.dated.map(({ answer }) => answer)
+    expect(new Set(dates).size).toBe(dates.length)
+    for (const date of dates) expect(WHENS.map((when) => when.id as string)).toContain(date)
+    expect(WHENS.length - dates.length).toBe(2)
+    for (const { proof } of LINES) expect(SEALS.map((seal) => seal.id as string)).toContain(proof.answer)
+  })
+
+  it('says only what clues in the file say, and leaves undated just what is not known', () => {
+    for (const { id, clues, sources } of LINES) {
+      const known = CLUES.filter((clue) => clues.includes(clue.id)).flatMap((clue) => clue.sources)
+      expect(sources.length, id).toBeGreaterThan(0)
+      for (const source of sources) expect(known, id).toContain(source)
+      expect(clues.length, id).toBeGreaterThan(0)
+      for (const clue of clues) expect(CLUES.map((known) => known.id)).toContain(clue)
+    }
+    expect(LINES.filter((line) => !line.when).map((line) => line.id)).toEqual(LINES.filter((line) => line.proof.answer === 'unknown').map((line) => line.id))
+    expect(LINES.find((line) => line.id === 'c-who')?.proof.answer).toBe('unknown')
   })
 })
 
