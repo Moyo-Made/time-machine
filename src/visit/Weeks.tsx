@@ -104,7 +104,7 @@ export function Weeks({ column, onStory }: { column: RefObject<HTMLElement | nul
       <div className="weeks-case">
         <CaseButton />
       </div>
-      <div className="panel weeks-panel" aria-hidden />
+      <div className="panel" aria-hidden />
       <main className="column sheet weeks" ref={column} data-testid="weeks">
         <h1 ref={heading} tabIndex={-1}>
           Seven weeks

@@ -3,20 +3,31 @@ html.scrolls body,
 html.scrolls #root {
   height: auto;
   overflow: visible;
-  background: #14291c;
+  background: #f6f1e4;
 }
 
 .reading {
   display: grid;
   gap: 24px;
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 28px 22px 96px;
+  grid-template-columns: minmax(0, 42rem);
+  justify-content: center;
+  padding: 0 22px 96px;
 }
 
 .reading header {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 24px;
+  margin-inline: calc(50% - 50vw);
+  padding: 12px max(22px, calc(50vw - 21rem)) 27px;
+  background:
+    var(--stripes) bottom / 100% 15px no-repeat,
+    var(--danfo);
+}
+
+.reading header .small {
+  color: inherit;
 }
 
 .reading h1 {
@@ -28,14 +39,12 @@ html.scrolls #root {
   font-size: 2rem;
 }
 
-.reading h3 {
-  margin: 0;
-}
-
 .reading article > h3 {
+  margin: 0;
   font-family: var(--display);
   font-size: 1.375rem;
-  font-weight: 500;
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .reading section {
@@ -82,17 +91,11 @@ html.scrolls #root {
 }
 
 .reading summary {
-  font-family: var(--display);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .reading details p {
   margin-top: 8px;
-}
-
-@media print {
-  .reading {
-    color: #15211a;
-  }
 }

@@ -67,7 +67,7 @@ export function Reading({ reason }: { reason?: string }) {
       </header>
       <h1>{STORY.question}</h1>
       <p className="lead">{STORY.promise}</p>
-      <Still name="both-days" caption={`Left of the yellow edge is ${eraLabel(FIRST_DAY)}; right of it is ${eraLabel(SECOND_DAY)}.`} />
+      <Still name="both-days" caption={`Left of the red edge is ${eraLabel(FIRST_DAY)}; right of it is ${eraLabel(SECOND_DAY)}.`} />
 
       {steps.map((step) => {
         const statements = statementsOf(step)

@@ -19,7 +19,7 @@ import {
 import { SITE_OF, WORLDS } from '../../era/eras'
 import { WorldView } from '../../render/WorldView'
 import type { Building, WorldDefinition } from '../../world/types'
-import { FIRST_DAY, onPoster, SECOND_DAY } from '../visitStore'
+import { FIRST_DAY, SECOND_DAY, useVisitStore } from '../visitStore'
 import { inside, outside } from './crop'
 import { Day } from './Day'
 import { CUT, EDGE_FROM, EDGE_TO, FIRST_DAY_PLANE, mix, SECOND_DAY_PLANE, smooth, stage } from './stage'
@@ -57,23 +57,20 @@ const MID_Z = (CUT.minZ + CUT.maxZ) / 2
 const BOX = new BoxGeometry(1, 1, 1)
 const SHEET = new PlaneGeometry(1, 1)
 
-const GALLERY = new Color('#14291c')
 const POSTER = new Color('#f8b410')
-const TABLE = new Color('#1e3a25')
+/** Behind the evidence colours, one of which is close to the yellow. */
+const PAPER = new Color('#f6f1e4')
 const SKY = new Color('#c4d0db')
 const PAVEMENT = new Color('#8f8b82')
 const TABLE_LEVEL = -3.2
 const STREET_LEVEL = -0.012
 
-const SIGNAL = '#f4c62f'
-/** On the yellow of the opening a yellow edge would not show. */
-const OPENING_EDGE = '#d8281e'
-const PLINTH = '#28492f'
-const OPENING_PLINTH = '#14130f'
+const EDGE = '#d8281e'
+const PLINTH = '#14130f'
 const CUT_FACE = new MeshStandardMaterial({ color: '#d9d3c4', roughness: 1, side: DoubleSide })
-const edgeLine = new MeshBasicMaterial({ color: SIGNAL, toneMapped: false })
+const edgeLine = new MeshBasicMaterial({ color: EDGE, toneMapped: false })
 const edgeSheet = new MeshBasicMaterial({
-  color: SIGNAL,
+  color: EDGE,
   transparent: true,
   opacity: 0.13,
   side: DoubleSide,
@@ -106,9 +103,6 @@ function DividingEdge() {
 
   useFrame(() => {
     const x = stage.edgeX
-    const colour = onPoster() ? OPENING_EDGE : SIGNAL
-    edgeLine.color.set(colour)
-    edgeSheet.color.set(colour)
     if (group.current) {
       group.current.visible = x > EDGE_FROM + 0.05 && x < EDGE_TO - 0.05
       group.current.position.x = x
@@ -181,7 +175,7 @@ function Light({ shadowSize }: { shadowSize: number }) {
 }
 
 function setTheRoom(scene: Scene, gl: WebGLRenderer) {
-  const background = GALLERY.clone()
+  const background = POSTER.clone()
   scene.background = background
   scene.fog = new Fog(background.clone(), 1e4, 2e4)
   gl.shadowMap.autoUpdate = false
@@ -194,13 +188,12 @@ function setTheRoom(scene: Scene, gl: WebGLRenderer) {
   }
 }
 
-function setAir(scene: Scene, air: number) {
+function setAir(scene: Scene, air: number, ground: Color) {
   const [near, far] = SITE_OF[FIRST_DAY].atmosphere.haze
   const background = scene.background as Color
   const fog = scene.fog as Fog
-  background.lerpColors(onPoster() ? POSTER : GALLERY, SKY, air)
+  background.lerpColors(ground, SKY, air)
   fog.color.copy(background)
-  // At the table, the floor fades out just past the model.
   fog.near = mix(stage.distance + 24, near, air)
   fog.far = mix(stage.distance + 90, far, air)
 }
@@ -212,14 +205,14 @@ const redrawShadows = (gl: WebGLRenderer) => {
 }
 
 /** The room round the table, turning into the open air round the street. */
-function Surroundings({ shown }: { shown: boolean }) {
+function Surroundings({ shown, byBasis }: { shown: boolean; byBasis: boolean }) {
   const scene = useThree((three) => three.scene)
   const gl = useThree((three) => three.gl)
   const floor = useRef<Mesh>(null)
   const beyond = useRef<Group>(null)
   const last = useRef(-1)
 
-  const floorMaterial = useMemo(() => new MeshStandardMaterial({ color: TABLE.clone(), roughness: 1 }), [])
+  const floorMaterial = useMemo(() => new MeshStandardMaterial({ color: POSTER.clone(), roughness: 1 }), [])
   const plinthMaterial = useMemo(() => new MeshStandardMaterial({ color: PLINTH, roughness: 0.85 }), [])
   const slabMaterial = useMemo(() => new MeshStandardMaterial({ color: '#a8a295', roughness: 1 }), [])
 
@@ -229,11 +222,11 @@ function Surroundings({ shown }: { shown: boolean }) {
   }, [scene, gl])
 
   useFrame(() => {
-    const begun = !onPoster()
-    setAir(scene, airAt(stage.down))
-    floorMaterial.color.lerpColors(begun ? TABLE : POSTER, PAVEMENT, airAt(stage.down))
-    plinthMaterial.color.set(begun ? PLINTH : OPENING_PLINTH)
-    if (floor.current) floor.current.visible = begun || stage.down > 0
+    // A photograph fading over the model needs a plain sky, or the yellow would tint it.
+    const lined = useVisitStore.getState().lineUp !== null
+    setAir(scene, lined ? 1 : airAt(stage.down), byBasis && shown ? PAPER : POSTER)
+    floorMaterial.color.lerpColors(POSTER, PAVEMENT, airAt(stage.down))
+    if (floor.current) floor.current.visible = stage.down > 0
     if (last.current !== stage.down) {
       last.current = stage.down
       const t = smooth(stage.down)
@@ -286,7 +279,7 @@ export function Model({ shown, byBasis, shadowSize, onReady }: ModelProps) {
   return (
     <>
       <Light shadowSize={shadowSize} />
-      <Surroundings shown={shown} />
+      <Surroundings shown={shown} byBasis={byBasis} />
       <group visible={shown}>
         <Day world={FIRST} plane={FIRST_DAY_PLANE} byBasis={byBasis} shown={() => stage.edgeX > EDGE_FROM + 0.05} onReady={firstReady} />
         <Day world={SECOND} plane={SECOND_DAY_PLANE} byBasis={byBasis} shown={() => stage.edgeX < EDGE_TO - 0.05} onReady={secondReady} />

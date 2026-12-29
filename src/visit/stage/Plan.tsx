@@ -8,7 +8,7 @@ const NAME_AT = { across: 0.503, down: 0.466 }
 
 const SHEET = new PlaneGeometry(1, 1)
 const RING = new RingGeometry(2.1, 2.32, 64)
-const lit = new MeshBasicMaterial({ color: '#c08a00', toneMapped: false })
+const lit = new MeshBasicMaterial({ color: '#d8281e', toneMapped: false })
 
 /** The survey plan of 1913, laid flat on the table. */
 export function Plan({ shown }: { shown: boolean }) {

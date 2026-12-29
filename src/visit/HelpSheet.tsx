@@ -7,7 +7,7 @@ import { FIRST_DAY, SECOND_DAY } from './visitStore'
 const AT_THE_TABLE = [
   ['Turn the model', 'Drag, or use the arrow keys'],
   ['Move closer', 'Scroll or pinch, or press + and −'],
-  ['Change day', 'Drag the yellow edge, or press T'],
+  ['Change day', 'Drag the red edge, or press T'],
 ]
 const ON_THE_STREET = [
   ['Walk', 'W A S D or the arrow keys, or the left thumb'],
@@ -92,7 +92,7 @@ export function HelpSheet() {
       <p>
         <a href="?read">Read the whole story as a page</a>, without the 3D model.
       </p>
-      <p className="small">Outline of Nigeria: Natural Earth, public domain. Typefaces: Noto Serif Display and Noto Sans, SIL Open Font License.</p>
+      <p className="small">Outline of Nigeria: Natural Earth, public domain. Typefaces: Anton and Noto Sans, SIL Open Font License.</p>
     </article>
   )
 }

@@ -15,11 +15,11 @@ import { LAND, RIVERS, TINUBU_SQUARE, type OnTable } from '../../atlas/project'
 const THICKNESS = 1.1
 const TOP = 0
 
-const land = new MeshStandardMaterial({ color: '#8d9a83', roughness: 0.95 })
-const water = new MeshStandardMaterial({ color: '#23402f', roughness: 1, side: DoubleSide })
-const lit = new MeshBasicMaterial({ color: '#f4c62f', toneMapped: false, side: DoubleSide })
-const PIN = new CylinderGeometry(0.16, 0.16, 2.4, 16)
-const RING = new RingGeometry(0.72, 0.94, 40)
+const land = new MeshStandardMaterial({ color: '#24221b', roughness: 0.95 })
+const water = new MeshStandardMaterial({ color: '#f8b410', roughness: 1, side: DoubleSide })
+const lit = new MeshBasicMaterial({ color: '#d8281e', toneMapped: false, side: DoubleSide })
+const PIN = new CylinderGeometry(0.24, 0.24, 2.4, 16)
+const RING = new RingGeometry(0.62, 1.05, 40)
 
 function landShape(outline: readonly OnTable[]) {
   const shape = new Shape()

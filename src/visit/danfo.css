@@ -1,26 +1,13 @@
 /* The opening and the photograph match: the yellow and black of a Lagos minibus. */
 
-@font-face {
-  font-family: Anton;
-  src: url('../fonts/anton.woff2') format('woff2');
-  font-display: swap;
-}
-
 .opening,
 .match {
-  --danfo: #f8b410;
-  --black: #14130f;
-  --red: #d8281e;
   --stripes: linear-gradient(var(--black) 0 9px, var(--danfo) 9px 16px, var(--black) 16px 25px);
   color: var(--black);
 }
 
 :is(.opening, .match) h1 {
-  font-family: Anton, Impact, sans-serif;
-  font-weight: 400;
   line-height: 1.06;
-  text-transform: uppercase;
-  text-wrap: balance;
 }
 
 :is(.opening, .match) .small {
@@ -30,10 +17,6 @@
 :is(.opening, .match) :is(.quiet, a) {
   color: inherit;
   text-decoration-color: var(--black);
-}
-
-:is(.opening, .match) :is(button, a):focus-visible {
-  outline-color: var(--red);
 }
 
 .plate {
@@ -60,18 +43,6 @@
 }
 
 /* The opening ------------------------------------------------------------ */
-
-.unbegun {
-  background: #f8b410;
-}
-
-.unbegun .waiting {
-  color: #14130f;
-}
-
-.unbegun .lift {
-  display: none;
-}
 
 .opening {
   position: absolute;

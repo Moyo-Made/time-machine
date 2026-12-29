@@ -33,6 +33,7 @@ Eight milestones are done, and the ninth has begun:
 - **Milestone 10** (to be played): the case file, and "What changed?", which compares photographs taken two weeks apart. See [docs/milestone-10/](docs/milestone-10/).
 - **Milestone 11** (to be played): "How old was it?", which follows dates back to their sources, and "Seven weeks", played on the model. See [docs/milestone-11/](docs/milestone-11/).
 - **Milestone 12** (to be played): "Close the case", the last of the five parts. See [docs/milestone-12/](docs/milestone-12/).
+- **Milestone 13** (to be looked at): the story and the version for reading take on the yellow, black and red of the case. See [docs/milestone-13/](docs/milestone-13/).
 
 There are no characters.
 

@@ -232,12 +232,6 @@ export const useVisitStore = create<VisitState>()((set, get) => ({
   },
 }))
 
-/** Whether the model stands on the yellow of the opening and the case, and not on the story's dark table. */
-export const onPoster = () => {
-  const { begun, part } = useVisitStore.getState()
-  return !begun || part === 'weeks'
-}
-
 const hasPlan = pictureOf('M-1913') !== undefined
 
 /** A step as it can be shown with the pictures there are. */

@@ -45,7 +45,7 @@ From looking at the photographs. The wording has still to be written and reviewe
 
 ## The look
 
-Danfo yellow, black and red with sign lettering, and the full-screen street for walking. Long reading is on pale pages. The dark green of Milestone 08 goes as each part is rebuilt.
+Danfo yellow, black and red with sign lettering, and the full-screen street for walking. Long reading is on pale pages. The dark green of Milestone 08 is gone: the story and the version for reading were restyled in [Milestone 13](milestone-13/).
 
 A typeface drawn from Lagos bus lettering, Danfo by Seyi Olusanya, may suit better than Anton. Its licence has to be checked first.
 

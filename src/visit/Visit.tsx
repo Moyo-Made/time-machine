@@ -214,7 +214,7 @@ function Table() {
   if (lost) return <Reading reason="The 3D model stopped working on this device, so here is the whole story as a page." />
 
   return (
-    <div className={`visit at-${place}${(begun || match) && !onModel ? '' : ' unbegun'}`} data-testid="visit" data-ready={ready}>
+    <div className={`visit at-${place}`} data-testid="visit" data-ready={ready}>
       <Canvas
         frameloop={part && !onModel ? 'never' : 'always'}
         shadows="percentage"
@@ -248,7 +248,7 @@ function Table() {
         <PerfProbe onSample={onSample} />
       </Canvas>
 
-      <div key={`${begun}${shows}`} className="lift" aria-hidden />
+      {telling && <div key={shows} className="lift" aria-hidden />}
       {!ready && <p className="waiting">Setting the table…</p>}
 
       {telling && <header className="bar">
